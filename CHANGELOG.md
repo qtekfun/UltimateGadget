@@ -2,6 +2,11 @@
 
 <!-- For contributors: do not modify this file - the project maintainers will update it as needed -->
 
+#### 0.115.36
+
+* **Music control from the watch**: the play/pause/next/previous buttons now work even without notification access or with no active player session (the media key is sent to the system), and the app shows a notice asking for notification access when it is missing
+* Workouts: the unfinished **Workouts tab is hidden** for now; your data and backups are untouched
+
 #### 0.115.35
 
 * Xiaomi: getting the **auth key** from your Xiaomi account now picks the `auth_key` field instead of another key-like value listed before it, which made the band reject the authentication
