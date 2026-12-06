@@ -977,4 +977,5 @@
     <string name="ult_train_hevy_done">Imported %1$d workouts (%2$d already there), created %3$d exercises</string>
     <string name="ult_train_hevy_error">Not a Hevy export file</string>
     <string name="ult_train_hevy_empty">No workouts found in this file</string>
+    <string name="ult_music_control_no_notification_access">Watch music controls need notification access for this app. Grant it in Android settings so the watch can control your media player.</string>
 </resources>

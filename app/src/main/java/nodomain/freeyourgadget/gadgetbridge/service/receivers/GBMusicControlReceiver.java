@@ -23,12 +23,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.media.session.MediaController;
-import android.media.session.MediaSession;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
-import android.os.Build;
 import android.os.SystemClock;
 import android.view.KeyEvent;
+import android.widget.Toast;
+
+import androidx.annotation.VisibleForTesting;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,9 +37,12 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
+import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.deviceevents.GBDeviceEventMusicControl;
 import nodomain.freeyourgadget.gadgetbridge.externalevents.NotificationListener;
+import nodomain.freeyourgadget.gadgetbridge.util.GB;
 import nodomain.freeyourgadget.gadgetbridge.util.GBPrefs;
+import nodomain.freeyourgadget.gadgetbridge.util.PermissionsUtils;
 import nodomain.freeyourgadget.gadgetbridge.util.Prefs;
 
 public class GBMusicControlReceiver extends BroadcastReceiver {
@@ -50,32 +54,11 @@ public class GBMusicControlReceiver extends BroadcastReceiver {
     public void onReceive(final Context context, final Intent intent) {
         final int event = intent.getIntExtra("event", 0);
         final GBDeviceEventMusicControl.Event musicCmd = GBDeviceEventMusicControl.Event.values()[event];
-        final int keyCode;
-
         final AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
 
+        LOG.info("Music control event from watch: {}", musicCmd);
+
         switch (musicCmd) {
-            case NEXT:
-                keyCode = KeyEvent.KEYCODE_MEDIA_NEXT;
-                break;
-            case PREVIOUS:
-                keyCode = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
-                break;
-            case PLAY:
-                keyCode = KeyEvent.KEYCODE_MEDIA_PLAY;
-                break;
-            case PAUSE:
-                keyCode = KeyEvent.KEYCODE_MEDIA_PAUSE;
-                break;
-            case PLAYPAUSE:
-                keyCode = KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
-                break;
-            case REWIND:
-                keyCode = KeyEvent.KEYCODE_MEDIA_REWIND;
-                break;
-            case FORWARD:
-                keyCode = KeyEvent.KEYCODE_MEDIA_FAST_FORWARD;
-                break;
             case VOLUMEUP:
                 LOG.debug("Adjusting volume up");
                 audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, 0);
@@ -87,8 +70,13 @@ public class GBMusicControlReceiver extends BroadcastReceiver {
                 sendPhoneVolume(audioManager);
                 return;
             default:
-                LOG.error("Unknown event {}", event);
-                return;
+                break;
+        }
+
+        final int keyCode = keyCodeFor(musicCmd);
+        if (keyCode == KeyEvent.KEYCODE_UNKNOWN) {
+            LOG.error("Unknown event {}", event);
+            return;
         }
 
         final GBPrefs prefs = GBApplication.getPrefs();
@@ -125,32 +113,25 @@ public class GBMusicControlReceiver extends BroadcastReceiver {
         } else {
             try {
                 final MediaSessionManager mediaSessionManager = (MediaSessionManager) context.getSystemService(Context.MEDIA_SESSION_SERVICE);
+
+                if (!PermissionsUtils.checkPermission(context, PermissionsUtils.CUSTOM_PERM_NOTIFICATION_LISTENER)) {
+                    LOG.warn("Notification access is not granted, cannot query media sessions for {}", musicCmd);
+                    warnNoNotificationAccess(context);
+                    broadcastMediaKeyEvent(eventTime, keyCode, audioManager);
+                    return;
+                }
+
                 final List<MediaController> controllers = mediaSessionManager.getActiveSessions(
                         new ComponentName(context, NotificationListener.class)
                 );
 
-                final MediaController controller;
-
                 if (controllers.isEmpty()) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        // Fallback to the one that would handle the media key event, if any
-                        final MediaSession.Token mediaKeyEventSession = mediaSessionManager.getMediaKeyEventSession();
-                        if (mediaKeyEventSession != null) {
-                            LOG.debug("Got media key event session controller");
-                            controller = new MediaController(context, mediaKeyEventSession);
-                        } else {
-                            LOG.warn("No fallback media controller found to handle {}, dispatching media key event", musicCmd);
-                            broadcastMediaKeyEvent(eventTime, keyCode, audioManager);
-                            return;
-                        }
-                    } else {
-                        LOG.warn("No media controller found to handle {}, dispatching media key event", musicCmd);
-                        broadcastMediaKeyEvent(eventTime, keyCode, audioManager);
-                        return;
-                    }
-                } else {
-                    controller = controllers.get(0);
+                    LOG.warn("No active media session found to handle {}, dispatching media key event", musicCmd);
+                    broadcastMediaKeyEvent(eventTime, keyCode, audioManager);
+                    return;
                 }
+
+                final MediaController controller = controllers.get(0);
 
                 LOG.debug("Will send {} to media controller for {}", musicCmd, controller.getPackageName());
 
@@ -199,10 +180,37 @@ public class GBMusicControlReceiver extends BroadcastReceiver {
                 }
             } catch (final SecurityException e) {
                 LOG.warn("Failed to get media controller - did not grant notification access?", e);
+                warnNoNotificationAccess(context);
+                broadcastMediaKeyEvent(eventTime, keyCode, audioManager);
             } catch (final Exception e) {
                 LOG.error("Failed to get media controller", e);
             }
         }
+    }
+
+    @VisibleForTesting
+    static int keyCodeFor(final GBDeviceEventMusicControl.Event event) {
+        return switch (event) {
+            case NEXT -> KeyEvent.KEYCODE_MEDIA_NEXT;
+            case PREVIOUS -> KeyEvent.KEYCODE_MEDIA_PREVIOUS;
+            case PLAY -> KeyEvent.KEYCODE_MEDIA_PLAY;
+            case PAUSE -> KeyEvent.KEYCODE_MEDIA_PAUSE;
+            case PLAYPAUSE -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+            case REWIND -> KeyEvent.KEYCODE_MEDIA_REWIND;
+            case FORWARD -> KeyEvent.KEYCODE_MEDIA_FAST_FORWARD;
+            default -> KeyEvent.KEYCODE_UNKNOWN;
+        };
+    }
+
+    private static long lastAccessWarning = 0;
+
+    private static void warnNoNotificationAccess(final Context context) {
+        final long now = SystemClock.elapsedRealtime();
+        if (lastAccessWarning != 0 && now - lastAccessWarning < 60_000L) {
+            return;
+        }
+        lastAccessWarning = now;
+        GB.toast(context, R.string.ult_music_control_no_notification_access, Toast.LENGTH_LONG, GB.WARN);
     }
 
     private static void broadcastMediaKeyEvent(final long eventTime, final int keyCode, final AudioManager audioManager) {
