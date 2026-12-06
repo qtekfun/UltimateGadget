@@ -973,4 +973,5 @@
     <string name="ult_train_hevy_done">Importados %1$d entrenamientos (%2$d ya estaban), creados %3$d ejercicios</string>
     <string name="ult_train_hevy_error">No es un archivo de exportación de Hevy</string>
     <string name="ult_train_hevy_empty">No hay entrenamientos en este archivo</string>
+    <string name="ult_music_control_no_notification_access">Los controles de música del reloj necesitan acceso a las notificaciones para esta app. Concédelo en los ajustes de Android para que el reloj pueda controlar tu reproductor.</string>
 </resources>
