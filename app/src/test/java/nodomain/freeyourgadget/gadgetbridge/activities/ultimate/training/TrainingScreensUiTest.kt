@@ -20,9 +20,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.TRAINING_TAB_ENABLED
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.UltimateBottomBar
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.UltimateTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -56,6 +59,18 @@ class TrainingScreensUiTest {
             exercises = listOf(SessionExercise(squat.id, squat.names, squat.measure, 90, null,
                 List(sets) { SessionSet(reps = 5, weightKg = 100.0) })),
         ).also { store.saveSession(it) }
+    }
+
+    @Test fun workoutsTabIsHiddenFromTheBottomBar() {
+        assertFalse(TRAINING_TAB_ENABLED)
+        rule.setContent { UltimateTheme { UltimateBottomBar(tab = 0, onTab = {}) } }
+        rule.onNodeWithText("Home").assertExists()
+        rule.onNodeWithText("Workouts").assertDoesNotExist()
+    }
+
+    @Test fun workoutsTabShowsWhenEnabled() {
+        rule.setContent { UltimateTheme { UltimateBottomBar(tab = 0, onTab = {}, trainingEnabled = true) } }
+        rule.onNodeWithText("Workouts").assertExists()
     }
 
     @Test fun homeStartsAnEmptyWorkoutAndOffersToResumeIt() {

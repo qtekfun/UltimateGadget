@@ -141,36 +141,7 @@ class UltimateHomeActivity : AppCompatActivity() {
                 Scaffold(
                     containerColor = palette.background,
                     bottomBar = {
-                        NavigationBar(containerColor = palette.surface) {
-                            val itemColors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = palette.onPrimary,
-                                selectedTextColor = palette.primary,
-                                indicatorColor = palette.primary,
-                                unselectedIconColor = palette.onSurfaceVariant,
-                                unselectedTextColor = palette.onSurfaceVariant,
-                            )
-                            NavigationBarItem(
-                                selected = tab == 0,
-                                onClick = { tab = 0 },
-                                icon = { Icon(Icons.Filled.Favorite, contentDescription = null) },
-                                label = { Text(stringResource(R.string.ult_tab_home)) },
-                                colors = itemColors,
-                            )
-                            NavigationBarItem(
-                                selected = tab == 1,
-                                onClick = { tab = 1 },
-                                icon = { Icon(Icons.Filled.Watch, contentDescription = null) },
-                                label = { Text(stringResource(R.string.ult_tab_devices)) },
-                                colors = itemColors,
-                            )
-                            NavigationBarItem(
-                                selected = tab == 2,
-                                onClick = { tab = 2 },
-                                icon = { Icon(Icons.Filled.FitnessCenter, contentDescription = null) },
-                                label = { Text(stringResource(R.string.ult_tab_training)) },
-                                colors = itemColors,
-                            )
-                        }
+                        UltimateBottomBar(tab = tab, onTab = { tab = it })
                     },
                 ) { inner ->
                     Box(Modifier.padding(inner)) {
@@ -186,7 +157,7 @@ class UltimateHomeActivity : AppCompatActivity() {
                                 onSettings = onSettings,
                                 onQuit = onQuit,
                             )
-                            2 -> nodomain.freeyourgadget.gadgetbridge.activities.ultimate.training.TrainingHome()
+                            2 -> if (TRAINING_TAB_ENABLED) nodomain.freeyourgadget.gadgetbridge.activities.ultimate.training.TrainingHome()
                             else -> UltimateHomeScreen(
                                 devices = devices,
                                 onOpenDevice = { openDevice(it) },
@@ -416,4 +387,48 @@ fun GBDevice.toCardUi(context: Context): DeviceCardUi {
         supportsHeartRate = runCatching { coordinator?.supportsHeartRateMeasurement(this) }
             .getOrNull() ?: false,
     )
+}
+
+/**
+ * The workouts tab is unfinished, so it is hidden from the bottom bar. The screens and their
+ * code stay in place: flip this to true to bring the tab back (it keeps index 2).
+ */
+internal const val TRAINING_TAB_ENABLED = false
+
+/** Bottom navigation of the Ultimate home: Home (0), Devices (1) and, when enabled, Workouts (2). */
+@Composable
+internal fun UltimateBottomBar(tab: Int, onTab: (Int) -> Unit, trainingEnabled: Boolean = TRAINING_TAB_ENABLED) {
+    val palette = LocalUltimatePalette.current
+    NavigationBar(containerColor = palette.surface) {
+        val itemColors = NavigationBarItemDefaults.colors(
+            selectedIconColor = palette.onPrimary,
+            selectedTextColor = palette.primary,
+            indicatorColor = palette.primary,
+            unselectedIconColor = palette.onSurfaceVariant,
+            unselectedTextColor = palette.onSurfaceVariant,
+        )
+        NavigationBarItem(
+            selected = tab == 0,
+            onClick = { onTab(0) },
+            icon = { Icon(Icons.Filled.Favorite, contentDescription = null) },
+            label = { Text(stringResource(R.string.ult_tab_home)) },
+            colors = itemColors,
+        )
+        NavigationBarItem(
+            selected = tab == 1,
+            onClick = { onTab(1) },
+            icon = { Icon(Icons.Filled.Watch, contentDescription = null) },
+            label = { Text(stringResource(R.string.ult_tab_devices)) },
+            colors = itemColors,
+        )
+        if (trainingEnabled) {
+            NavigationBarItem(
+                selected = tab == 2,
+                onClick = { onTab(2) },
+                icon = { Icon(Icons.Filled.FitnessCenter, contentDescription = null) },
+                label = { Text(stringResource(R.string.ult_tab_training)) },
+                colors = itemColors,
+            )
+        }
+    }
 }
