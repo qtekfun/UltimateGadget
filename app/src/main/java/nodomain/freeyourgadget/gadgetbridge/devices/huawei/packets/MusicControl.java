@@ -180,12 +180,14 @@ public class MusicControl {
                             break;
                         case 64:
                             // Unknown button on Huawei Band 4
-
                         case 100:
                             // Seems like exit from music control screen to other screen
                             this.buttonPresent = false;
+                            this.button = Button.Unknown;
+                            break;
                         default:
                             this.button = Button.Unknown;
+                            break;
                     }
                 }
 

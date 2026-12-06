@@ -308,6 +308,9 @@ public class AsynchronousResponse {
 
                 MusicControl.Control.Response resp = (MusicControl.Control.Response) response;
 
+                LOG.info("Music - control packet received: buttonPresent={}, rawButton={}, button={}, volumePresent={}, volume={}",
+                        resp.buttonPresent, resp.rawButton, resp.button, resp.volumePresent, resp.volume);
+
                 if (resp.buttonPresent) {
                     if (resp.button != MusicControl.Control.Response.Button.Unknown) {
                         GBDeviceEventMusicControl musicControl = new GBDeviceEventMusicControl();
