@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # The workflows are ours, not upstream's.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+
+  # Security updates only. Upstream Gadgetbridge maintains the version catalog, and its updates
+  # arrive with each merge; bumping it here as well would make those merges conflict.
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: build
