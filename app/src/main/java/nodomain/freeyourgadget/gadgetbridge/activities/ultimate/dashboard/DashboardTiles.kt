@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import nodomain.freeyourgadget.gadgetbridge.R
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.LocalMetricColors
@@ -90,14 +91,18 @@ internal fun MetricTile(
 
 /** Two tiles of equal width and height, or stacked when the user's font is large. */
 @Composable
-internal fun TilePair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
+internal fun TilePair(
+    first: @Composable (Modifier) -> Unit,
+    second: @Composable (Modifier) -> Unit,
+    minHeight: Dp = 124.dp,
+) {
     if (LocalDensity.current.fontScale > STACK_FONT_SCALE) {
         Column(verticalArrangement = Arrangement.spacedBy(TileGap)) {
             first(Modifier)
             second(Modifier)
         }
     } else {
-        Row(Modifier.heightIn(min = 124.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+        Row(Modifier.heightIn(min = minHeight).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(TileGap)) {
             first(Modifier.weight(1f).fillMaxHeight())
             second(Modifier.weight(1f).fillMaxHeight())
         }

@@ -42,6 +42,7 @@
     <string name="ult_agnss">Actualizar GPS (A-GNSS)</string>
     <string name="ult_agnss_sub">Datos de satélite para fijar más rápido</string>
     <string name="ult_agps_sub">Instalar datos de satélite para fijar más rápido</string>
+    <string name="ult_find_short">Encontrar</string>
     <string name="ult_find_device">Encontrar dispositivo</string>
     <string name="ult_find_device_sub">Hacer sonar el dispositivo</string>
     <string name="ult_power_off">Apagar</string>
