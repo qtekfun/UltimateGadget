@@ -94,7 +94,6 @@
     <string name="ult_steps_today">Steps today</string>
     <string name="ult_pct_of_goal">%1$d%% of goal</string>
     <string name="ult_dist_kcal_goal">%1$.1f km · %2$d kcal · goal %3$s</string>
-    <string name="ult_dist_kcal_goal_int">%1$.1f km · %2$d kcal · goal %3$,d</string>
     <string name="ult_last_workout">Last workout</string>
     <string name="ult_no_workouts_yet">No workouts yet</string>
     <string name="ult_hr_spo2">Heart rate &amp; SpO₂</string>
@@ -129,10 +128,7 @@
     <string name="ult_steps_count">%1$,d steps</string>
     <string name="ult_no_hr_data">No heart-rate data</string>
     <string name="ult_heart_rate">Heart rate</string>
-    <string name="ult_no_sleep_data">No sleep data</string>
     <string name="ult_last_night_sleep">Last night\'s sleep</string>
-    <string name="ult_stress_level">Stress: %1$d/100</string>
-    <string name="ult_spo2_value">SpO₂ %1$d%%</string>
     <string name="ult_workouts">Workouts</string>
 
     <!-- World clocks -->
@@ -282,7 +278,7 @@
     <string name="ult_target_100">target 100</string>
     <string name="ult_moderate">Moderate</string>
     <string name="ult_vigorous">Vigorous</string>
-    <string name="ult_pai_explain">HUNT-style model: accrues points for minutes with elevated HR (moderate zone 59–76%% of HRmax, vigorous ≥76%%) over the last 7 days. Keeping ~100 PAI/week is the target.</string>
+    <string name="ult_pai_explain" formatted="false">HUNT-style model: accrues points for minutes with elevated HR (moderate zone 59–76% of HRmax, vigorous ≥76%) over the last 7 days. Keeping ~100 PAI/week is the target.</string>
     <string name="ult_training_load">Training load</string>
     <string name="ult_training_load_no_data">No workouts recorded in the last 28 days.</string>
     <string name="ult_trimp">TRIMP</string>
@@ -976,4 +972,21 @@
     <string name="ult_train_hevy_error">Not a Hevy export file</string>
     <string name="ult_train_hevy_empty">No workouts found in this file</string>
     <string name="ult_music_control_no_notification_access">Watch music controls need notification access for this app. Grant it in Android settings so the watch can control your media player.</string>
+    <!-- Health screens -->
+    <string name="ult_days_on_goal">%1$d of the last %2$d days on goal</string>
+    <string name="ult_goal_met">Goal reached</string>
+    <string name="ult_steps_left">%1$,d steps to go</string>
+    <string name="ult_distance">Distance</string>
+    <string name="ult_energy">Energy</string>
+    <string name="ult_resting">Resting</string>
+    <string name="ult_recent_readings">Latest readings</string>
+    <string name="ult_readings_range">Between %1$d and %2$d bpm</string>
+    <string name="ult_readiness_factors">What it is based on</string>
+    <string name="ult_readiness_method">An open estimate, not a medical one. It compares HRV and resting heart rate with your own last 7 days, sleep with your target, and your training of this week with the last four.</string>
+    <string name="ult_load_low">Lighter than you are used to</string>
+    <string name="ult_load_ok">In the recommended zone</string>
+    <string name="ult_load_high">Heavier than you are used to</string>
+    <string name="ult_load_risk">Much heavier than you are used to: take it easy</string>
+    <string name="ult_recovery_drop">Dropped %1$d bpm after the workout (%2$d → %3$d)</string>
+    <string name="ult_recovery_after">%1$d → %2$d bpm after the workout</string>
 </resources>

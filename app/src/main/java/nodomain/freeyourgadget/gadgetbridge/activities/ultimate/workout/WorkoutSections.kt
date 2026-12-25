@@ -79,6 +79,7 @@ import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Dashbo
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.SectionLabel
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.SegmentBar
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Sparkline
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Tones
 import java.io.File
 
 /** Colors of zones 1..5, the same ones Gadgetbridge's own workout charts use. */
@@ -129,7 +130,7 @@ private fun MetricChips(metrics: List<WorkoutMetric>) {
     ) {
         metrics.forEach { m ->
             Column(
-                Modifier.clip(RoundedCornerShape(12.dp)).background(scheme.surfaceContainerHighest)
+                Modifier.clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerHighest)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Text(m.value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
@@ -241,8 +242,8 @@ fun CurveCard(series: WorkoutSeries, color: Color) {
 fun HeartRateCard(heart: HeartSection) {
     val scheme = MaterialTheme.colorScheme
     val colors = zoneColors()
-    val hrColor = colorResource(R.color.hr_zone_maximum_color)
-    DashboardCard {
+    val hrColor = Tones.heart.accent
+    DashboardCard(tone = Tones.heart) {
         SectionLabel(stringResource(R.string.ult_wd_hr_bpm))
         Spacer(Modifier.height(10.dp))
         StatsRow(heart.stats)
@@ -280,8 +281,8 @@ fun HeartRateCard(heart: HeartSection) {
             val last = heart.recovery.last().toInt()
             Text(stringResource(R.string.ult_recovery), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
             Text(
-                if (first > last) "Dropped ${first - last} bpm after the workout ($first → $last)"
-                else "$first → $last bpm after the workout",
+                if (first > last) stringResource(R.string.ult_recovery_drop, first - last, first, last)
+                else stringResource(R.string.ult_recovery_after, first, last),
                 style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(6.dp))
@@ -379,7 +380,7 @@ fun RouteMapCard(track: List<LatLon>, tilesDir: File, hasBaseMap: Boolean, onOpe
             val e = engine ?: return@LaunchedEffect
             e.drawTrack(track); e.fitTo(track)
         }
-        Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp))) {
+        Box(Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(18.dp))) {
             UltimateMapView(modifier = Modifier.fillMaxSize(), tilesDir = tilesDir, theme = MapTheme.DARK, onReady = { engine = it })
             // Catches every touch so the page scrolls instead of the map panning.
             Box(Modifier.fillMaxSize().clickable { onOpen() })

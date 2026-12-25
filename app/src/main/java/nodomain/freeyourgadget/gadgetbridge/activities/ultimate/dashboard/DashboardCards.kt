@@ -44,10 +44,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import nodomain.freeyourgadget.gadgetbridge.R
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.health.UltimateHealthMeasurementsActivity
@@ -197,16 +199,8 @@ fun ReadinessCard(data: ReadinessData?, onClick: () -> Unit) {
         trailing = if (score != null) stringResource(R.string.ult_confidence, data.confidence) else null,
     ) {
         if (score == null) { TileNoData(); return@MetricTile }
-        val (shapeColor, scoreColor) = when {
-            score >= 75 -> scheme.secondary to scheme.onSecondary
-            score >= 35 -> scheme.tertiary to scheme.onTertiary
-            else -> scheme.error to scheme.onError
-        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Box(
-                Modifier.size(104.dp).clip(CookieShape).background(shapeColor),
-                contentAlignment = Alignment.Center,
-            ) { Text("$score", style = MetricValueStyle, color = scoreColor) }
+            ScoreCookie(score, 104.dp)
             Column(Modifier.weight(1f)) {
                 Text(ReadinessEngine.label(score), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(8.dp))
@@ -225,6 +219,26 @@ fun ReadinessCard(data: ReadinessData?, onClick: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** Fill and text colour of a 0..100 score. */
+@Composable
+internal fun scoreColors(score: Int): Pair<Color, Color> {
+    val scheme = MaterialTheme.colorScheme
+    return when {
+        score >= 75 -> scheme.secondary to scheme.onSecondary
+        score >= 35 -> scheme.tertiary to scheme.onTertiary
+        else -> scheme.error to scheme.onError
+    }
+}
+
+/** The readiness score. Only readiness gets this shape, so it stands out from every other number. */
+@Composable
+internal fun ScoreCookie(score: Int, size: Dp) {
+    val (fill, text) = scoreColors(score)
+    Box(Modifier.size(size).clip(CookieShape).background(fill), contentAlignment = Alignment.Center) {
+        Text("$score", style = MetricValueStyle, color = text)
     }
 }
 

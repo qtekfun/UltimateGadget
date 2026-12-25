@@ -16,13 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness
 
-import android.content.Context
-import android.content.Intent
-import android.os.Bundle
-import androidx.activity.compose.setContent
-import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,29 +27,42 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DashboardCard
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.ScoreCookie
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.SectionLabel
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileGap
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileNote
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.scoreColors
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.ui.groupShape
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import nodomain.freeyourgadget.gadgetbridge.R
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
-import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricValueStyle
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.UltimateTheme
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
 
@@ -87,7 +96,7 @@ class ReadinessDetailActivity : AppCompatActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReadinessDetailScreen(data: ReadinessData, onBack: () -> Unit, onEditManual: () -> Unit) {
+internal fun ReadinessDetailScreen(data: ReadinessData, onBack: () -> Unit, onEditManual: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Scaffold(
         containerColor = scheme.background,
@@ -105,58 +114,69 @@ private fun ReadinessDetailScreen(data: ReadinessData, onBack: () -> Unit, onEdi
         },
     ) { inner ->
         Column(
-            Modifier.fillMaxSize().padding(inner).padding(16.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(TileGap),
         ) {
             val score = data.score
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(score?.toString() ?: "—", style = MetricValueStyle, color = scoreColor(score, scheme))
-                Spacer(Modifier.height(0.dp))
-                Text(
-                    "  " + (score?.let { ReadinessEngine.label(it) } ?: stringResource(R.string.ult_not_enough_data)),
-                    style = MaterialTheme.typography.titleMedium, color = scheme.onSurface,
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
-            }
-            Text(stringResource(R.string.ult_confidence_fmt, data.confidence), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-
-            data.factors.forEach { f ->
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = scheme.surface),
-                    shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(Modifier.padding(14.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(factorName(f.id), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
-                            Text("${f.score}", style = MaterialTheme.typography.titleMedium, color = scoreColor(f.score, scheme))
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(f.detail, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                        Text(stringResource(R.string.ult_weight_fmt, (f.weight * 100).toInt()), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+            DashboardCard {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    if (score != null) ScoreCookie(score, 120.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            score?.let { ReadinessEngine.label(it) } ?: stringResource(R.string.ult_not_enough_data),
+                            style = MaterialTheme.typography.headlineMedium,
+                        )
+                        TileNote(stringResource(R.string.ult_confidence_fmt, data.confidence))
                     }
                 }
             }
 
-            Card(
-                colors = CardDefaults.cardColors(containerColor = scheme.surface),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onEditManual),
-            ) {
-                Column(Modifier.padding(14.dp)) {
-                    Text(stringResource(R.string.ult_log_by_hand), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
-                    Text(
-                        stringResource(R.string.ult_manual_log_desc),
-                        style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
-                    )
+            if (data.factors.isNotEmpty()) {
+                SectionLabel(stringResource(R.string.ult_readiness_factors), Modifier.padding(start = 6.dp, top = 8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    data.factors.forEachIndexed { i, f ->
+                        FactorRow(f, groupShape(first = i == 0, last = i == data.factors.lastIndex))
+                    }
+                }
+            }
+
+            DashboardCard(onClick = onEditManual) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.ult_log_by_hand), style = MaterialTheme.typography.titleMedium)
+                        TileNote(stringResource(R.string.ult_manual_log_desc))
+                    }
+                    Icon(Icons.Filled.ChevronRight, contentDescription = null)
                 }
             }
 
             Text(
-                "Transparent model (not medical): HRV and resting HR against their 7-day baseline, " +
-                    "sleep against a target, and training load with the acute:chronic ratio (ACWR, Gabbett). " +
-                    "They are combined with documented weights. See docs/readiness.md.",
+                stringResource(R.string.ult_readiness_method), Modifier.padding(horizontal = 6.dp),
                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+/** What was measured, how good it is, and how much it counts. */
+@Composable
+private fun FactorRow(f: ReadinessFactor, shape: Shape) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(Modifier.fillMaxWidth(), shape = shape, color = scheme.surfaceContainerHigh) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+            Row {
+                Text(factorName(f.id), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("${f.score}", style = MaterialTheme.typography.titleMedium)
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(scheme.surfaceContainerHighest)) {
+                Box(Modifier.fillMaxWidth(f.score / 100f).height(8.dp).clip(CircleShape).background(scoreColors(f.score).first))
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                f.detail + " · " + stringResource(R.string.ult_weight_fmt, (f.weight * 100).toInt()),
+                style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
             )
         }
     }
@@ -169,10 +189,3 @@ private fun factorName(id: ReadinessFactorId) = stringResource(when (id) {
     ReadinessFactorId.SLEEP -> R.string.ult_sleep
     ReadinessFactorId.LOAD -> R.string.ult_workout_load
 })
-
-private fun scoreColor(score: Int?, scheme: androidx.compose.material3.ColorScheme) = when {
-    score == null -> scheme.onSurfaceVariant
-    score >= 75 -> scheme.secondary
-    score >= 35 -> scheme.tertiary
-    else -> scheme.error
-}
