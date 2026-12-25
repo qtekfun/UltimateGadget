@@ -32,7 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -93,9 +92,6 @@ fun DashboardScreen(
                             )
                         }
                     } else {
-                        IconButton(onClick = { }) {
-                            Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.ult_search))
-                        }
                         UltimateOverflowMenu(
                             onSortCards = onSortCards,
                             onExportImport = onExportImport,
@@ -141,7 +137,7 @@ fun DashboardScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = DashboardContentPadding,
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(TileGap),
             ) {
                 if (data.isSample) {
                     item { SampleBanner() }
