@@ -41,7 +41,7 @@ class DeviceScreenUiTest {
     private val tapped = mutableListOf<String>()
 
     private fun show(options: List<DeviceOptionUi>, battery: Int = 82) = rule.setContent {
-        val device = DeviceCardUi("A", "My watch", "Huawei", "Connected", true, false, battery, null, R.drawable.ic_device_default, 0)
+        val device = DeviceCardUi("A", "My watch", "Huawei", "Connected", true, false, battery, null, R.drawable.ic_device_default)
         UltimateTheme { UltimateDeviceScreen(device, options, onBack = {}, onOption = { tapped += it.id }) }
     }
 

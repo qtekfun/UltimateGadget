@@ -63,6 +63,7 @@
     <!-- Home screen -->
     <string name="ult_search">Search</string>
     <string name="ult_add_device">Add device</string>
+    <string name="ult_other_devices">Other devices</string>
     <string name="ult_your_devices">Your devices</string>
     <string name="ult_more">More</string>
     <string name="ult_menu_sort_cards">Sort cards</string>
@@ -75,12 +76,8 @@
     <string name="ult_menu_exit">Exit (stop the app)</string>
     <string name="ult_tab_home">Home</string>
     <string name="ult_tab_devices">Devices</string>
-    <string name="ult_state_connected">Connected</string>
     <string name="ult_state_syncing">Syncing</string>
-    <string name="ult_metric_ppm">ppm</string>
-    <string name="ult_metric_battery">battery</string>
     <string name="ult_metric_steps">steps</string>
-    <string name="ult_steps_with_goal">steps · %s</string>
     <string name="ult_no_devices">No devices yet</string>
     <string name="ult_no_devices_sub">Add your first watch or band to get started.</string>
 

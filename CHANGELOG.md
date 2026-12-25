@@ -2,6 +2,12 @@
 
 <!-- For contributors: do not modify this file - the project maintainers will update it as needed -->
 
+#### 0.115.39
+
+* **New Devices tab**: the connected watch is shown large with its state and battery, and the others in a list below, so it no longer appears twice
+* Devices tab: steps and heart rate are no longer repeated there; they are on the home screen
+* Devices tab: a watch that is still connecting is no longer labelled as connected
+
 #### 0.115.38
 
 * **New watch screen**: the state and battery are shown large at the top, sync, find and disconnect are now buttons, and the other options are grouped in lists with an icon each

@@ -17,6 +17,7 @@
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -133,12 +134,14 @@ fun UltimateDeviceScreen(
     }
 }
 
+/** Icon, name, state and battery of a watch. Tappable when [onClick] is given. */
 @Composable
-private fun DeviceHeader(d: DeviceCardUi) {
+internal fun DeviceHeader(d: DeviceCardUi, onClick: (() -> Unit)? = null) {
     val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(28.dp)
     Surface(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
+        Modifier.fillMaxWidth().clip(shape).let { if (onClick != null) it.clickable(onClick = onClick) else it },
+        shape = shape,
         color = scheme.primaryContainer,
         contentColor = scheme.onPrimaryContainer,
     ) {
@@ -157,7 +160,7 @@ private fun DeviceHeader(d: DeviceCardUi) {
                         style = MaterialTheme.typography.headlineSmall.copy(lineBreak = LineBreak.Heading),
                         maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
-                    Text(d.stateLabel, style = MaterialTheme.typography.titleMedium)
+                    Text(if (d.busy) stringResource(R.string.ult_state_syncing) else d.stateLabel, style = MaterialTheme.typography.titleMedium)
                 }
             }
             if (d.batteryLevel in 0..100) {
@@ -214,7 +217,7 @@ private fun ButtonContent(opt: DeviceOptionUi) {
 }
 
 /** Rows of a section read as one block: big outer corners, small ones between rows. */
-private fun groupShape(first: Boolean, last: Boolean): Shape {
+internal fun groupShape(first: Boolean, last: Boolean): Shape {
     val top = if (first) 24.dp else 6.dp
     val bottom = if (last) 24.dp else 6.dp
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
@@ -280,7 +283,7 @@ private fun optionIcon(id: String): ImageVector = when (id) {
 @Preview(showBackground = true, backgroundColor = 0xFF0F1115L)
 @Composable
 private fun DeviceScreenPreview() {
-    val d = DeviceCardUi("A", "HUAWEI WATCH GT Runner 2", "Huawei", "Connected", true, false, 82, "GT Runner 2", R.drawable.ic_device_default, 0)
+    val d = DeviceCardUi("A", "HUAWEI WATCH GT Runner 2", "Huawei", "Connected", true, false, 82, "GT Runner 2", R.drawable.ic_device_default)
     val opts = listOf(
         DeviceOptionUi("disconnect", "Desconectar", "Drop the connection"),
         DeviceOptionUi("settings", "Device settings", "Notifications, alarms, displays…"),
