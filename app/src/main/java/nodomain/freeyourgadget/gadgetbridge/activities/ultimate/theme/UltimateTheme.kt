@@ -311,7 +311,10 @@ fun UltimateTheme(content: @Composable () -> Unit) {
         palette = with(UltimatePalette) { palette.amoledized() }
     }
 
-    CompositionLocalProvider(LocalUltimatePalette provides palette) {
+    CompositionLocalProvider(
+        LocalUltimatePalette provides palette,
+        LocalMetricColors provides if (palette.isLight) MetricColors.Light else MetricColors.Dark,
+    ) {
         MaterialTheme(
             colorScheme = schemeOf(palette),
             typography = UltimateTypography,

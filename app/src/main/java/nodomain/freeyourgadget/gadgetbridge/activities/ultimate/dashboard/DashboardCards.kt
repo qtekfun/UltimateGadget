@@ -16,24 +16,27 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard
 
-import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricValueStyle
-
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.DirectionsRun
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.MonitorHeart
+import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,245 +44,196 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.unit.dp
 import nodomain.freeyourgadget.gadgetbridge.R
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.health.UltimateHealthMeasurementsActivity
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessData
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessEngine
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessFactorId
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricValueStyle
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 
-/** Shown inside a card when the device has no data for that metric yet. */
-@Composable
-private fun NoData(label: String) {
-    val scheme = MaterialTheme.colorScheme
-    SectionLabel(label)
-    Spacer(Modifier.height(8.dp))
-    Text(stringResource(R.string.ult_no_data_yet), style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
-}
-
-/** STEPS: big count, weekly bar sparkline, goal progress. */
+/** STEPS (wide): count, progress to the goal, the week. */
 @Composable
 fun StepsCard(data: StepsData?, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    if (data == null) { DashboardCard(onClick = onClick) { NoData(stringResource(R.string.ult_steps_today)) }; return }
-    DashboardCard(onClick = onClick) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionLabel(stringResource(R.string.ult_steps_today))
-            Text(
-                stringResource(R.string.ult_pct_of_goal, pct(data.steps, data.goal)),
-                style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant,
+    val tone = Tones.activity
+    MetricTile(
+        title = stringResource(R.string.ult_steps_today),
+        icon = Icons.AutoMirrored.Filled.DirectionsRun,
+        tone = tone,
+        onClick = onClick,
+        trailing = data?.takeIf { it.goal > 0 }?.let { stringResource(R.string.ult_pct_of_goal, pct(it.steps, it.goal)) },
+    ) {
+        if (data == null) { TileNoData(); return@MetricTile }
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            MetricValue(group(data.steps), stringResource(R.string.ult_metric_steps))
+            BarSparkline(
+                values = data.weekly.map { it.toFloat() },
+                color = tone.accent, trackColor = tone.accent.copy(alpha = 0.35f),
+                modifier = Modifier.weight(1f),
             )
         }
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(group(data.steps), style = MetricValueStyle, color = scheme.onSurface)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(R.string.ult_metric_steps), style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp),
+        if (data.goal > 0) {
+            Spacer(Modifier.height(12.dp))
+            WavyProgress(
+                progress = data.steps.toFloat() / data.goal,
+                color = tone.accent, trackColor = tone.accent.copy(alpha = 0.3f),
             )
         }
         Spacer(Modifier.height(10.dp))
-        BarSparkline(
-            values = data.weekly.map { it.toFloat() },
-            color = scheme.primary, trackColor = scheme.surfaceContainerHighest,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.ult_dist_kcal_goal, data.distanceKm, data.kcal, group(data.goal)),
-            style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
-        )
+        TileNote(stringResource(R.string.ult_dist_kcal_goal, data.distanceKm, data.kcal, group(data.goal)))
     }
 }
 
-/** LAST WORKOUT: type/distance/duration, trace, chevron to the list. */
+/** LAST WORKOUT (wide): what, how long and when. */
 @Composable
 fun WorkoutCard(data: WorkoutData?, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    DashboardCard(onClick = onClick) {
-        SectionLabel(stringResource(R.string.ult_last_workout))
-        Spacer(Modifier.height(8.dp))
-        if (data == null) {
-            Text(stringResource(R.string.ult_no_workouts_yet), style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
-            return@DashboardCard
-        }
+    MetricTile(
+        title = stringResource(R.string.ult_last_workout),
+        icon = data?.iconRes?.let { ImageVector.vectorResource(it) } ?: Icons.AutoMirrored.Filled.DirectionsRun,
+        tone = neutralTone(),
+        onClick = onClick,
+    ) {
+        if (data == null) { TileNoData(stringResource(R.string.ult_no_workouts_yet)); return@MetricTile }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)),
-            ) {
-                Box(Modifier.matchParentSize().clip(RoundedCornerShape(14.dp))) {
-                    androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
-                        drawRect(Brush.linearGradient(listOf(scheme.secondaryContainer, scheme.surfaceContainerHigh)))
-                    }
-                }
-                if (data.iconRes != null) {
-                    androidx.compose.foundation.Image(
-                        painter = androidx.compose.ui.res.painterResource(data.iconRes), contentDescription = null,
-                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(scheme.secondary),
-                        modifier = Modifier.size(24.dp).align(Alignment.Center),
-                    )
-                } else {
-                    Icon(
-                        Icons.Filled.DirectionsRun, contentDescription = null,
-                        tint = scheme.secondary, modifier = Modifier.size(24.dp).align(Alignment.Center),
-                    )
-                }
-            }
-            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(data.type, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
-                Text(
+                Text(data.type, style = MaterialTheme.typography.headlineSmall)
+                TileNote(
                     if (data.line.isNotEmpty()) "${data.line} · ${data.whenLabel}"
                     else String.format(Locale.getDefault(), "%.1f km · %s · %s",
                         data.distanceKm, duration(data.durationSeconds), data.whenLabel),
-                    style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
                 )
             }
-            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = scheme.onSurfaceVariant)
+            Icon(Icons.Filled.ChevronRight, contentDescription = null)
         }
-        Spacer(Modifier.height(10.dp))
-        Sparkline(values = data.trace, color = scheme.secondary)
     }
 }
 
-/** HEART & SpO2: two metrics side by side with a trend line. */
+/** HEART (two tiles): pulse and SpO₂, plus the newest ECG when there is one. */
 @Composable
 fun HeartCard(data: HeartData?, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    if (data == null) { DashboardCard(onClick = onClick) { NoData(stringResource(R.string.ult_hr_spo2)) }; return }
-    DashboardCard(onClick = onClick) {
-        SectionLabel(stringResource(R.string.ult_hr_spo2))
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text("${data.currentBpm}", style = MetricValueStyle, color = scheme.onSurface)
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.ult_bpm), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
+    val tone = Tones.heart
+    Column(verticalArrangement = Arrangement.spacedBy(TileGap)) {
+        TilePair(
+            first = { modifier ->
+                MetricTile(stringResource(R.string.ult_pulse), Icons.Filled.Favorite, tone, onClick, modifier) {
+                    if (data == null || data.currentBpm <= 0) { TileNoData(); return@MetricTile }
+                    MetricValue("${data.currentBpm}", stringResource(R.string.ult_bpm))
+                    if (data.restingBpm > 0) TileNote(stringResource(R.string.ult_resting_bpm, data.restingBpm))
                 }
-                if (data.restingBpm > 0) {
-                    Text(stringResource(R.string.ult_resting_bpm, data.restingBpm), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            },
+            second = { modifier ->
+                MetricTile(stringResource(R.string.ult_spo2), Icons.Filled.WaterDrop, tone, onClick, modifier) {
+                    if (data == null || data.spo2 <= 0) TileNoData() else MetricValue("${data.spo2}", "%")
                 }
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(if (data.spo2 > 0) "${data.spo2}%" else "--", style = MaterialTheme.typography.headlineSmall, color = scheme.secondary, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.ult_spo2), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Sparkline(values = data.recent.map { it.toFloat() }, color = scheme.error)
-        data.ecg?.let { ecg ->
-            val context = androidx.compose.ui.platform.LocalContext.current
-            Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(
-                    R.string.ult_health_last_ecg,
-                    nodomain.freeyourgadget.gadgetbridge.activities.ultimate.health.UltimateHealthMeasurementsActivity.ecgLabel(ecg.classification, ecg.rawCode),
-                    java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(ecg.timestampSec * 1000)),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.secondary,
-                modifier = Modifier.clickable {
-                    context.startActivity(nodomain.freeyourgadget.gadgetbridge.activities.ultimate.health.UltimateHealthMeasurementsActivity.intent(context))
-                },
-            )
-        }
-    }
-}
-
-/** SLEEP & STRESS: sleep duration + phase bar, stress level. */
-@Composable
-fun SleepStressCard(data: SleepStressData?, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    if (data == null) { DashboardCard(onClick = onClick) { NoData(stringResource(R.string.ult_sleep_stress)) }; return }
-    DashboardCard(onClick = onClick) {
-        SectionLabel(stringResource(R.string.ult_sleep_stress))
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(hoursMinutes(data.sleepMinutes), style = MetricValueStyle, color = scheme.onSurface)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.ult_last_night), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
-        }
-        Spacer(Modifier.height(10.dp))
-        SegmentBar(
-            segments = listOf(
-                data.deepMinutes.toFloat() to scheme.primary,
-                data.remMinutes.toFloat() to scheme.secondary,
-                data.lightMinutes.toFloat() to scheme.primaryContainer,
-                data.awakeMinutes.toFloat() to scheme.surfaceContainerHighest,
-            ),
+            },
         )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.ult_sleep_phases, data.deepMinutes, data.remMinutes, data.lightMinutes),
-            style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.ult_stress), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-            Text(
-                "${data.stressLevel} · ${stressLabel(data.stressLevel)}",
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                color = stressColor(data.stressLevel, scheme.secondary, scheme.tertiary, scheme.error),
-            )
-        }
-    }
-}
-
-/** READINESS: 0..100 recovery score, coloured by range, with its contributing factors. */
-@Composable
-fun ReadinessCard(
-    data: nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessData?,
-    onClick: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val score = data?.score
-    if (score == null) { DashboardCard(onClick = onClick) { NoData(stringResource(R.string.ult_readiness)) }; return }
-    val color = when {
-        score >= 75 -> scheme.secondary
-        score >= 35 -> scheme.tertiary
-        else -> scheme.error
-    }
-    DashboardCard(onClick = onClick) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            SectionLabel(stringResource(R.string.ult_readiness))
-            Text(stringResource(R.string.ult_confidence, data.confidence), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text("$score", style = MetricValueStyle, color = color)
-            Spacer(Modifier.width(10.dp))
-            Text(
-                nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessEngine.label(score),
-                style = MaterialTheme.typography.titleMedium, color = scheme.onSurface,
-                modifier = Modifier.padding(bottom = 6.dp),
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            data.factors.forEach { f ->
-                Text(
-                    "${factorShort(f.id)} ${f.score}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(scheme.surfaceVariant.copy(alpha = 0.4f))
-                        .padding(horizontal = 9.dp, vertical = 4.dp),
+        data?.ecg?.let { ecg ->
+            val context = LocalContext.current
+            MetricTile(
+                title = stringResource(R.string.ult_health_ecg_title),
+                icon = Icons.Filled.MonitorHeart,
+                tone = tone,
+                onClick = { context.startActivity(UltimateHealthMeasurementsActivity.intent(context)) },
+            ) {
+                TileNote(
+                    UltimateHealthMeasurementsActivity.ecgLabel(ecg.classification, ecg.rawCode) + " · " +
+                        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(ecg.timestampSec * 1000)),
                 )
             }
         }
     }
 }
 
+/** SLEEP & STRESS (two tiles). The phase bar only shows when the device reports phases. */
 @Composable
-private fun factorShort(id: nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessFactorId) = stringResource(when (id) {
-    nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessFactorId.HRV -> R.string.ult_fs_hrv
-    nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessFactorId.RHR -> R.string.ult_fs_rhr
-    nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessFactorId.SLEEP -> R.string.ult_fs_sleep
-    nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness.ReadinessFactorId.LOAD -> R.string.ult_fs_load
+fun SleepStressCard(data: SleepStressData?, onClick: () -> Unit) {
+    val tone = Tones.sleep
+    TilePair(
+        first = { modifier ->
+            MetricTile(stringResource(R.string.ult_sleep), Icons.Filled.Bedtime, tone, onClick, modifier) {
+                if (data == null || data.sleepMinutes <= 0) { TileNoData(); return@MetricTile }
+                MetricValue(hoursMinutes(data.sleepMinutes))
+                TileNote(stringResource(R.string.ult_last_night))
+                if (data.deepMinutes > 0 || data.remMinutes > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    SegmentBar(
+                        segments = listOf(
+                            data.deepMinutes.toFloat() to tone.onContainer,
+                            data.remMinutes.toFloat() to tone.accent,
+                            data.lightMinutes.toFloat() to tone.accent.copy(alpha = 0.5f),
+                            data.awakeMinutes.toFloat() to tone.accent.copy(alpha = 0.2f),
+                        ),
+                    )
+                }
+            }
+        },
+        second = { modifier ->
+            MetricTile(stringResource(R.string.ult_stress), Icons.Filled.SelfImprovement, neutralTone(), onClick, modifier) {
+                if (data == null || data.stressLevel <= 0) { TileNoData(); return@MetricTile }
+                MetricValue("${data.stressLevel}")
+                TileNote(stressLabel(data.stressLevel))
+            }
+        },
+    )
+}
+
+/** READINESS (wide): the only tile with an expressive shape, coloured by range. */
+@Composable
+fun ReadinessCard(data: ReadinessData?, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val score = data?.score
+    MetricTile(
+        title = stringResource(R.string.ult_readiness),
+        icon = Icons.Filled.BatteryChargingFull,
+        tone = neutralTone(),
+        onClick = onClick,
+        trailing = if (score != null) stringResource(R.string.ult_confidence, data.confidence) else null,
+    ) {
+        if (score == null) { TileNoData(); return@MetricTile }
+        val (shapeColor, scoreColor) = when {
+            score >= 75 -> scheme.secondary to scheme.onSecondary
+            score >= 35 -> scheme.tertiary to scheme.onTertiary
+            else -> scheme.error to scheme.onError
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(
+                Modifier.size(104.dp).clip(CookieShape).background(shapeColor),
+                contentAlignment = Alignment.Center,
+            ) { Text("$score", style = MetricValueStyle, color = scoreColor) }
+            Column(Modifier.weight(1f)) {
+                Text(ReadinessEngine.label(score), style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    data.factors.forEach { f ->
+                        Text(
+                            "${factorShort(f.id)} ${f.score}",
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.clip(CircleShape).background(scheme.surfaceContainerHighest)
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun factorShort(id: ReadinessFactorId) = stringResource(when (id) {
+    ReadinessFactorId.HRV -> R.string.ult_fs_hrv
+    ReadinessFactorId.RHR -> R.string.ult_fs_rhr
+    ReadinessFactorId.SLEEP -> R.string.ult_fs_sleep
+    ReadinessFactorId.LOAD -> R.string.ult_fs_load
 })
 
 // --- small formatting helpers ---
@@ -296,5 +250,3 @@ private fun hoursMinutes(min: Int) = String.format(Locale.getDefault(), "%dh %02
 private fun stressLabel(level: Int) = stringResource(when {
     level < 30 -> R.string.ult_stress_relaxed; level < 60 -> R.string.ult_stress_normal; level < 80 -> R.string.ult_stress_medium; else -> R.string.ult_stress_high
 })
-private fun stressColor(level: Int, low: androidx.compose.ui.graphics.Color, mid: androidx.compose.ui.graphics.Color, high: androidx.compose.ui.graphics.Color) =
-    when { level < 30 -> low; level < 80 -> mid; else -> high }
