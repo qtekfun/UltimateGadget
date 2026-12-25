@@ -44,6 +44,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -60,8 +63,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DashboardCard
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.MetricValue
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.SectionLabel
-import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricValueStyle
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileGap
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileNote
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TilePair
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Tones
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.neutralTone
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricTone
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.UltimateTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -151,7 +160,7 @@ fun ReportsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(inner),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(TileGap),
         ) {
             item { PeriodSelector(state.period, onSetPeriod) }
 
@@ -165,141 +174,115 @@ fun ReportsScreen(
             }
 
             item { StatGrid(summary) }
-            item { StepsChartCard(summary, scheme.primary, scheme.surfaceContainerHighest, scheme.onSurfaceVariant) }
-            item { SleepChartCard(summary, scheme.secondary, scheme.surfaceContainerHighest, scheme.onSurfaceVariant) }
+            item { StepsChartCard(summary) }
+            item { SleepChartCard(summary) }
             if (summary.points.any { it.restingHr > 0 }) {
-                item { RestingHrChartCard(summary, scheme.error, scheme.surfaceContainerHighest, scheme.onSurfaceVariant) }
+                item { RestingHrChartCard(summary) }
             }
             item { Spacer(Modifier.height(24.dp)) }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PeriodSelector(period: ReportPeriod, onSetPeriod: (ReportPeriod) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        PeriodChip(stringResource(R.string.ult_pdf_week), period == ReportPeriod.WEEK, Modifier.weight(1f)) { onSetPeriod(ReportPeriod.WEEK) }
-        PeriodChip(stringResource(R.string.ult_pdf_month), period == ReportPeriod.MONTH, Modifier.weight(1f)) { onSetPeriod(ReportPeriod.MONTH) }
-    }
-}
-
-@Composable
-private fun PeriodChip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier.height(44.dp).clickable { onClick() },
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
-        color = if (selected) scheme.primaryContainer else scheme.surfaceContainer,
-        contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(label, style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        ReportPeriod.entries.forEachIndexed { i, p ->
+            SegmentedButton(
+                selected = p == period,
+                onClick = { onSetPeriod(p) },
+                shape = SegmentedButtonDefaults.itemShape(i, ReportPeriod.entries.size),
+                label = { Text(stringResource(if (p == ReportPeriod.WEEK) R.string.ult_pdf_week else R.string.ult_pdf_month)) },
+            )
         }
     }
 }
 
 @Composable
 private fun StatGrid(summary: ReportSummary) {
-    val scheme = MaterialTheme.colorScheme
-    val distance = String.format(Locale.getDefault(), "%.1f km", summary.totalDistanceKm)
+    val none = "—"
     val sleep = if (summary.avgSleepMinutes > 0)
         String.format(Locale.getDefault(), "%dh %02dm", summary.avgSleepMinutes / 60, summary.avgSleepMinutes % 60)
-    else "—"
-    val rhr = if (summary.avgRestingHr > 0) "${summary.avgRestingHr} bpm" else "—"
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(stringResource(R.string.ult_rep_steps_day), "%,d".format(summary.avgSteps), Modifier.weight(1f))
-            StatTile(stringResource(R.string.ult_wd_distance), distance, Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(stringResource(R.string.ult_pdf_avg_sleep), sleep, Modifier.weight(1f))
-            StatTile(stringResource(R.string.ult_rep_rhr_short), rhr, Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(stringResource(R.string.ult_pdf_workouts), "${summary.workoutCount}", Modifier.weight(1f))
-            StatTile(stringResource(R.string.ult_pdf_days_goal), "${summary.goalDays}", Modifier.weight(1f))
-        }
+    else none
+    val rhr = if (summary.avgRestingHr > 0) "${summary.avgRestingHr}" else none
+    val activity = Tones.activity
+    Column(verticalArrangement = Arrangement.spacedBy(TileGap)) {
+        StatPair(activity, stringResource(R.string.ult_rep_steps_day), "%,d".format(summary.avgSteps), null,
+            activity, stringResource(R.string.ult_wd_distance), String.format(Locale.getDefault(), "%.1f", summary.totalDistanceKm), "km")
+        StatPair(activity, stringResource(R.string.ult_pdf_days_goal), "${summary.goalDays}", null,
+            neutralTone(), stringResource(R.string.ult_pdf_workouts), "${summary.workoutCount}", null)
+        StatPair(Tones.sleep, stringResource(R.string.ult_pdf_avg_sleep), sleep, null,
+            Tones.heart, stringResource(R.string.ult_rep_rhr_short), rhr, stringResource(R.string.ult_bpm).takeIf { rhr != none })
     }
 }
 
 @Composable
-private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-        color = scheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            SectionLabel(label)
-            Spacer(Modifier.height(6.dp))
-            Text(value, style = MetricValueStyle.copy(fontSize = 26.sp), color = scheme.onSurface)
-        }
-    }
-}
+private fun StatPair(
+    tone1: MetricTone, label1: String, value1: String, unit1: String?,
+    tone2: MetricTone, label2: String, value2: String, unit2: String?,
+) = TilePair(
+    first = { StatTile(tone1, label1, value1, unit1, it) },
+    second = { StatTile(tone2, label2, value2, unit2, it) },
+    minHeight = 96.dp,
+)
 
 @Composable
-private fun StepsChartCard(summary: ReportSummary, barColor: Color, trackColor: Color, labelColor: Color) {
-    val scheme = MaterialTheme.colorScheme
-    val heading = if (summary.period == ReportPeriod.WEEK) "Steps per day" else "Steps (daily average per week)"
-    DashboardCard {
-        SectionLabel(heading)
-        Spacer(Modifier.height(10.dp))
-        LabeledBarChart(
-            points = summary.points,
-            value = { it.steps.toFloat() },
-            highlight = { it.goalMet },
-            barColor = barColor,
-            highlightColor = scheme.secondary,
-            trackColor = trackColor,
-            labelColor = labelColor,
-        )
+private fun StatTile(tone: MetricTone, label: String, value: String, unit: String?, modifier: Modifier) =
+    DashboardCard(modifier = modifier, tone = tone) {
+        SectionLabel(label)
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.ult_total_steps, summary.totalSteps),
-            color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        MetricValue(value, unit)
     }
-}
 
 @Composable
-private fun SleepChartCard(summary: ReportSummary, barColor: Color, trackColor: Color, labelColor: Color) {
-    val scheme = MaterialTheme.colorScheme
+private fun StepsChartCard(summary: ReportSummary) = ChartCard(
+    title = stringResource(
+        if (summary.period == ReportPeriod.WEEK) R.string.ult_pdf_steps_per_day else R.string.ult_pdf_steps_weekly_avg,
+    ),
+    tone = Tones.activity,
+    summary = summary,
+    value = { it.steps.toFloat() },
+    highlight = { it.goalMet },
+    note = stringResource(R.string.ult_total_steps, summary.totalSteps),
+)
+
+@Composable
+private fun SleepChartCard(summary: ReportSummary) {
     if (summary.points.none { it.sleepMinutes > 0 }) return
-    DashboardCard {
-        SectionLabel(stringResource(R.string.ult_rep_sleep_hours))
-        Spacer(Modifier.height(10.dp))
-        LabeledBarChart(
-            points = summary.points,
-            value = { it.sleepMinutes / 60f },
-            highlight = { false },
-            barColor = barColor,
-            highlightColor = barColor,
-            trackColor = trackColor,
-            labelColor = labelColor,
-        )
-    }
+    ChartCard(stringResource(R.string.ult_rep_sleep_hours), Tones.sleep, summary, { it.sleepMinutes / 60f })
 }
 
 @Composable
-private fun RestingHrChartCard(summary: ReportSummary, barColor: Color, trackColor: Color, labelColor: Color) {
-    val scheme = MaterialTheme.colorScheme
-    DashboardCard {
-        SectionLabel(stringResource(R.string.ult_rep_rhr_bpm))
-        Spacer(Modifier.height(10.dp))
-        LabeledBarChart(
-            points = summary.points,
-            value = { it.restingHr.toFloat() },
-            highlight = { false },
-            barColor = barColor,
-            highlightColor = barColor,
-            trackColor = trackColor,
-            labelColor = labelColor,
-            zeroBased = false,
-        )
+private fun RestingHrChartCard(summary: ReportSummary) =
+    ChartCard(stringResource(R.string.ult_rep_rhr_bpm), Tones.heart, summary, { it.restingHr.toFloat() }, zeroBased = false)
+
+/** A bar chart in the colour of its data. With [highlight], the bars that do not satisfy it are paler. */
+@Composable
+private fun ChartCard(
+    title: String,
+    tone: MetricTone,
+    summary: ReportSummary,
+    value: (ReportPoint) -> Float,
+    highlight: (ReportPoint) -> Boolean = { true },
+    note: String? = null,
+    zeroBased: Boolean = true,
+) = DashboardCard(tone = tone) {
+    SectionLabel(title)
+    Spacer(Modifier.height(12.dp))
+    LabeledBarChart(
+        points = summary.points,
+        value = value,
+        highlight = highlight,
+        barColor = tone.accent.copy(alpha = 0.45f),
+        highlightColor = tone.accent,
+        trackColor = tone.accent,
+        labelColor = tone.onContainer,
+        zeroBased = zeroBased,
+    )
+    if (note != null) {
+        Spacer(Modifier.height(8.dp))
+        TileNote(note)
     }
 }
 
@@ -329,13 +312,14 @@ fun LabeledBarChart(
     Column {
         Canvas(Modifier.fillMaxWidth().height(120.dp)) {
             val n = points.size
-            val gap = size.width * (if (n > 12) 0.015f else 0.04f)
-            val barW = (size.width - gap * (n - 1)) / n
+            // One slot per bar, as wide as its label below, so both are centred on each other.
+            val slot = size.width / n
+            val barW = slot * 0.7f
             points.forEachIndexed { i, p ->
                 val v = value(p)
                 val norm = ((v - base) / range).coerceIn(0f, 1f)
                 val h = if (v <= 0f) 0f else (size.height * norm).coerceAtLeast(2f)
-                val left = i * (barW + gap)
+                val left = slot * i + (slot - barW) / 2
                 val top = size.height - h
                 drawRoundRect(
                     color = if (v <= 0f) trackColor.copy(alpha = 0.4f)

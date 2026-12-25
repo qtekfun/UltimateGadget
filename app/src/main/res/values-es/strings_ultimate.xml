@@ -94,7 +94,6 @@
     <string name="ult_steps_today">Pasos de hoy</string>
     <string name="ult_pct_of_goal">%1$d%% del objetivo</string>
     <string name="ult_dist_kcal_goal">%1$.1f km · %2$d kcal · objetivo %3$s</string>
-    <string name="ult_dist_kcal_goal_int">%1$.1f km · %2$d kcal · objetivo %3$,d</string>
     <string name="ult_last_workout">Último entreno</string>
     <string name="ult_no_workouts_yet">Aún no hay entrenos</string>
     <string name="ult_hr_spo2">Pulso y SpO₂</string>
@@ -129,10 +128,7 @@
     <string name="ult_steps_count">%1$,d pasos</string>
     <string name="ult_no_hr_data">Sin datos de pulso</string>
     <string name="ult_heart_rate">Frecuencia cardiaca</string>
-    <string name="ult_no_sleep_data">Sin datos de sueño</string>
     <string name="ult_last_night_sleep">Sueño de anoche</string>
-    <string name="ult_stress_level">Estrés: %1$d/100</string>
-    <string name="ult_spo2_value">SpO₂ %1$d%%</string>
     <string name="ult_workouts">Entrenos</string>
 
     <!-- Relojes mundiales -->
@@ -282,7 +278,7 @@
     <string name="ult_target_100">objetivo 100</string>
     <string name="ult_moderate">Moderado</string>
     <string name="ult_vigorous">Vigoroso</string>
-    <string name="ult_pai_explain">Modelo estilo HUNT: acumula puntos por minutos con pulso elevado (zona moderada 59–76%% del FCmáx, vigorosa ≥76%%) en los últimos 7 días. Mantener ~100 PAI/semana es el objetivo.</string>
+    <string name="ult_pai_explain" formatted="false">Modelo estilo HUNT: acumula puntos por minutos con pulso elevado (zona moderada 59–76% del FCmáx, vigorosa ≥76%) en los últimos 7 días. Mantener ~100 PAI/semana es el objetivo.</string>
     <string name="ult_training_load">Carga de entreno</string>
     <string name="ult_training_load_no_data">No hay entrenos registrados en los últimos 28 días.</string>
     <string name="ult_trimp">TRIMP</string>
@@ -972,4 +968,21 @@
     <string name="ult_train_hevy_error">No es un archivo de exportación de Hevy</string>
     <string name="ult_train_hevy_empty">No hay entrenamientos en este archivo</string>
     <string name="ult_music_control_no_notification_access">Los controles de música del reloj necesitan acceso a las notificaciones para esta app. Concédelo en los ajustes de Android para que el reloj pueda controlar tu reproductor.</string>
+    <!-- Health screens -->
+    <string name="ult_days_on_goal">%1$d de los últimos %2$d días con el objetivo cumplido</string>
+    <string name="ult_goal_met">Objetivo cumplido</string>
+    <string name="ult_steps_left">Faltan %1$,d pasos</string>
+    <string name="ult_distance">Distancia</string>
+    <string name="ult_energy">Energía</string>
+    <string name="ult_resting">En reposo</string>
+    <string name="ult_recent_readings">Últimas lecturas</string>
+    <string name="ult_readings_range">Entre %1$d y %2$d ppm</string>
+    <string name="ult_readiness_factors">En qué se basa</string>
+    <string name="ult_readiness_method">Es una estimación abierta, no médica. Compara la VFC y el pulso en reposo con tus últimos 7 días, el sueño con tu objetivo y el entrenamiento de esta semana con el de las últimas cuatro.</string>
+    <string name="ult_load_low">Más suave de lo habitual</string>
+    <string name="ult_load_ok">En la zona recomendada</string>
+    <string name="ult_load_high">Más exigente de lo habitual</string>
+    <string name="ult_load_risk">Mucho más exigente de lo habitual: afloja un poco</string>
+    <string name="ult_recovery_drop">Bajó %1$d ppm tras el entrenamiento (%2$d → %3$d)</string>
+    <string name="ult_recovery_after">%1$d → %2$d ppm tras el entrenamiento</string>
 </resources>

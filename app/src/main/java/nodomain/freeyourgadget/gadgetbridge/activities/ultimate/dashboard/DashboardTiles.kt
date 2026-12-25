@@ -46,7 +46,7 @@ import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.LocalMetri
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricTone
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricValueStyle
 
-private val TileShape = RoundedCornerShape(28.dp)
+internal val TileShape = RoundedCornerShape(28.dp)
 
 /** Above this font scale two tiles no longer fit side by side, so pairs are stacked. */
 private const val STACK_FONT_SCALE = 1.3f

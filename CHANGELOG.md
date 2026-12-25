@@ -2,6 +2,16 @@
 
 <!-- For contributors: do not modify this file - the project maintainers will update it as needed -->
 
+#### 0.115.40
+
+* **New health screens**: steps, pulse, sleep, readiness, performance, reports, goals and workouts now match the home screen, with the same fixed colour for each kind of data
+* Steps: says how many are left to reach your goal and how many of the last days reached it, with the goal drawn on the week chart and the name of each day instead of "-1 d"
+* Pulse: larger chart with its lowest and highest readings; resting pulse and SpO₂ have their own tile, and a missing value is no longer shown as a zero
+* Readiness: each factor has a bar showing how good it is, and the explanation of the method is now translated
+* Performance: the training load is also explained in words, from lighter than usual to too much
+* Workouts: in Spanish, the pace, elevation and cadence curves have their own colours again
+* Light theme: small texts that were too pale are now readable
+
 #### 0.115.39
 
 * **New Devices tab**: the connected watch is shown large with its state and battery, and the others in a list below, so it no longer appears twice

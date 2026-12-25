@@ -65,8 +65,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DashboardCard
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.MetricValue
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.SectionLabel
-import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricValueStyle
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileGap
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileNote
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TilePair
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileShape
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Tones
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.WavyProgress
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.UltimateTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,12 +114,12 @@ fun GoalsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(inner),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(TileGap),
         ) {
             item { StepGoalCard(g) { editing = true } }
             item { StreakCard(g) }
             item {
-                SectionLabel(stringResource(R.string.ult_medals))
+                SectionLabel(stringResource(R.string.ult_medals), Modifier.padding(start = 6.dp, top = 8.dp))
                 Spacer(Modifier.height(8.dp))
                 MedalGrid(g.medals)
             }
@@ -132,67 +138,51 @@ fun GoalsScreen(
 
 @Composable
 private fun StepGoalCard(goals: GoalsData, onEdit: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val progress = (goals.todaySteps.toFloat() / goals.stepGoal.coerceAtLeast(1)).coerceIn(0f, 1f)
-    DashboardCard {
+    val tone = Tones.activity
+    DashboardCard(tone = tone) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 SectionLabel(stringResource(R.string.ult_daily_step_goal))
-                Spacer(Modifier.height(6.dp))
-                Text("%,d".format(goals.stepGoal), style = MetricValueStyle, color = scheme.onSurface)
+                Spacer(Modifier.height(8.dp))
+                MetricValue("%,d".format(goals.stepGoal), stringResource(R.string.ult_metric_steps))
             }
             IconButton(onClick = onEdit) {
-                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.ult_edit_goal), tint = scheme.primary)
+                Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.ult_edit_goal))
             }
         }
-        Spacer(Modifier.height(10.dp))
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
-            color = scheme.primary,
-            trackColor = scheme.surfaceContainerHighest,
+        Spacer(Modifier.height(14.dp))
+        WavyProgress(
+            progress = goals.todaySteps.toFloat() / goals.stepGoal.coerceAtLeast(1),
+            color = tone.accent, trackColor = tone.accent.copy(alpha = 0.3f),
         )
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.ult_today_steps_progress, goals.todaySteps, goals.stepGoal),
-            color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(10.dp))
+        TileNote(stringResource(R.string.ult_today_steps_progress, goals.todaySteps, goals.stepGoal))
     }
 }
 
 @Composable
 private fun StreakCard(goals: GoalsData) {
-    val scheme = MaterialTheme.colorScheme
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Surface(Modifier.weight(1f), shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainer) {
-            Column(Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = scheme.tertiary, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(6.dp))
-                    SectionLabel(stringResource(R.string.ult_current_streak))
-                }
-                Spacer(Modifier.height(6.dp))
-                Text("${goals.currentStreak}", style = MetricValueStyle, color = scheme.onSurface)
-                Text(if (goals.currentStreak == 1) stringResource(R.string.ult_day) else stringResource(R.string.ult_days), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        Surface(Modifier.weight(1f), shape = RoundedCornerShape(20.dp), color = scheme.surfaceContainer) {
-            Column(Modifier.padding(16.dp)) {
-                SectionLabel(stringResource(R.string.ult_best_streak))
-                Spacer(Modifier.height(6.dp))
-                Text("${goals.bestStreak}", style = MetricValueStyle, color = scheme.onSurface)
-                Text(if (goals.bestStreak == 1) stringResource(R.string.ult_day) else stringResource(R.string.ult_days), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+    @Composable
+    fun Streak(label: Int, days: Int, modifier: Modifier) = DashboardCard(modifier = modifier, tone = Tones.activity) {
+        SectionLabel(stringResource(label))
+        Spacer(Modifier.height(8.dp))
+        MetricValue("$days", stringResource(if (days == 1) R.string.ult_day else R.string.ult_days))
     }
+    TilePair(
+        first = { Streak(R.string.ult_current_streak, goals.currentStreak, it) },
+        second = { Streak(R.string.ult_best_streak, goals.bestStreak, it) },
+        minHeight = 96.dp,
+    )
 }
 
 @Composable
 private fun MedalGrid(medals: List<Medal>) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         medals.chunked(2).forEach { rowMedals ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                rowMedals.forEach { MedalTile(it, Modifier.weight(1f)) }
-                if (rowMedals.size == 1) Spacer(Modifier.weight(1f))
-            }
+            TilePair(
+                first = { MedalTile(rowMedals[0], it) },
+                second = { m -> rowMedals.getOrNull(1)?.let { MedalTile(it, m) } ?: Spacer(m) },
+            )
         }
     }
 }
@@ -203,10 +193,10 @@ private fun MedalTile(medal: Medal, modifier: Modifier = Modifier) {
     val achieved = medal.achieved
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        color = if (achieved) scheme.secondaryContainer else scheme.surfaceContainer,
+        shape = TileShape,
+        color = if (achieved) scheme.secondaryContainer else scheme.surfaceContainerHigh,
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(18.dp)) {
             Icon(
                 if (achieved) Icons.Filled.EmojiEvents else Icons.Filled.Lock,
                 contentDescription = null,

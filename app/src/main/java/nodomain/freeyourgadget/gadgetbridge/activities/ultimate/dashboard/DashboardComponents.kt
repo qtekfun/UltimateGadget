@@ -16,60 +16,93 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard
 
-import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.SectionLabelStyle
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricTone
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Small uppercase section header, e.g. "STEPS TODAY". */
+/** Title of a card or section, in the colour of whatever it sits on. */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text.uppercase(),
-        style = SectionLabelStyle,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
-    )
+    Text(text = text, style = MaterialTheme.typography.labelLarge, modifier = modifier)
 }
 
-/** The base dashboard card: rounded, surfaceContainer, tappable. */
+/** A card of the health screens: the same shape as the home tiles, in the [tone] of its data. */
 @Composable
-fun DashboardCard(
+internal fun DashboardCard(
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    tone: MetricTone = neutralTone(),
     content: @Composable () -> Unit,
 ) {
-    Card(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
+            .clip(TileShape)
             .let { if (onClick != null) it.clickable { onClick() } else it },
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
+        shape = TileShape,
+        color = tone.container,
+        contentColor = tone.onContainer,
     ) {
-        Column(Modifier.padding(16.dp)) { content() }
+        Column(Modifier.padding(18.dp)) { content() }
+    }
+}
+
+/** One bar per day with its label below and, when [goal] is given, a dashed line at that height. */
+@Composable
+internal fun DayBars(values: List<Int>, labels: List<String>, tone: MetricTone, goal: Int = 0, modifier: Modifier = Modifier) {
+    val top = maxOf(values.maxOrNull() ?: 0, goal, 1)
+    Column(modifier) {
+        Canvas(Modifier.fillMaxWidth().height(120.dp)) {
+            val slot = size.width / values.size.coerceAtLeast(1)
+            val barW = slot * 0.62f
+            values.forEachIndexed { i, v ->
+                val h = (size.height * v / top).coerceAtLeast(3.dp.toPx())
+                drawRoundRect(
+                    color = if (goal in 1..v || i == values.lastIndex) tone.accent else tone.accent.copy(alpha = 0.45f),
+                    topLeft = Offset(slot * i + (slot - barW) / 2, size.height - h),
+                    size = Size(barW, h),
+                    cornerRadius = CornerRadius(minOf(barW / 3, h / 2)),
+                )
+            }
+            if (goal > 0) {
+                val y = (size.height * (1f - goal.toFloat() / top)).coerceAtLeast(1.dp.toPx())
+                drawLine(
+                    tone.onContainer, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx())),
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+            labels.forEach {
+                Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, maxLines = 1, style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
 
@@ -84,9 +117,10 @@ fun Sparkline(
     modifier: Modifier = Modifier,
     strokeWidthDp: Float = 2.5f,
     fill: Boolean = true,
+    height: Dp = 44.dp,
 ) {
     Box(modifier) {
-        Canvas(Modifier.fillMaxWidth().height(44.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(height)) {
             if (values.size < 2) return@Canvas
             val minV = values.min()
             val maxV = values.max()

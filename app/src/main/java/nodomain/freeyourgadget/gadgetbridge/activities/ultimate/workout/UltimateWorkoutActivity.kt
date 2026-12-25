@@ -67,6 +67,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DashboardCard
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileGap
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Tones
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.export.UltimateWorkoutExportActivity
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.UltimateTheme
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
@@ -123,7 +125,7 @@ class UltimateWorkoutActivity : AppCompatActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WorkoutScreen(
+internal fun WorkoutScreen(
     detail: WorkoutDetail?,
     loading: Boolean,
     tilesDir: File,
@@ -164,7 +166,7 @@ private fun WorkoutScreen(
             else -> Column(
                 Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(TileGap),
             ) {
                 WorkoutHeader(detail)
                 WorkoutHeroCard(detail.hero, detail.secondary)
@@ -201,9 +203,9 @@ private fun sectionsFor(profile: WorkoutProfile): List<Section> = when (profile)
 private fun curveColor(title: String): Color {
     val scheme = MaterialTheme.colorScheme
     return when (title) {
-        "Pace", "Speed" -> scheme.primary
-        "Elevation" -> scheme.tertiary
-        "Cadence" -> scheme.secondary
+        stringResource(R.string.ult_wd_pace), stringResource(R.string.ult_wd_speed) -> Tones.activity.accent
+        stringResource(R.string.ult_wd_elevation) -> scheme.tertiary
+        stringResource(R.string.ult_wd_cadence) -> scheme.secondary
         else -> scheme.error
     }
 }
@@ -214,13 +216,13 @@ private fun WorkoutHeader(detail: WorkoutDetail) {
     DashboardCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(scheme.surfaceContainerHighest),
+                Modifier.size(44.dp).clip(CircleShape).background(scheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
                     painter = painterResource(detail.iconRes),
                     contentDescription = detail.typeLabel,
-                    colorFilter = ColorFilter.tint(scheme.primary),
+                    colorFilter = ColorFilter.tint(scheme.onSecondaryContainer),
                     modifier = Modifier.size(24.dp),
                 )
             }

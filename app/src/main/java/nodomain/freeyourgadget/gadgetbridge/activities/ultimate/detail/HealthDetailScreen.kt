@@ -17,7 +17,6 @@
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.detail
 
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.workout.WorkoutMath
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +34,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -57,18 +58,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.BarSparkline
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DayBars
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DashboardCard
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DashboardCardId
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DashboardData
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.MetricValue
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.SectionLabel
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Sparkline
-import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricValueStyle
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileGap
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileNoData
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileNote
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TilePair
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Tones
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.WavyProgress
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.health.UltimateHealthMeasurementsActivity
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricTone
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,14 +122,14 @@ fun HealthDetailScreen(
         Column(
             Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(TileGap),
         ) {
             when (card) {
                 DashboardCardId.STEPS -> StepsDetail(data)
                 DashboardCardId.HEART -> HeartDetail(data)
-                DashboardCardId.SLEEP_STRESS -> SleepDetail(data)
                 DashboardCardId.LAST_WORKOUT -> WorkoutsDetail(workouts, onOpenWorkout)
-                DashboardCardId.READINESS -> Unit // opens its own ReadinessDetailActivity
+                // These two have their own screens: ReadinessDetailActivity and UltimateSleepActivity.
+                DashboardCardId.READINESS, DashboardCardId.SLEEP_STRESS -> Unit
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -126,70 +139,121 @@ fun HealthDetailScreen(
 @Composable
 private fun StepsDetail(data: DashboardData?) {
     val s = data?.steps
-    val scheme = MaterialTheme.colorScheme
     if (s == null) { EmptyCard(stringResource(R.string.ult_no_step_data)) ; return }
-    DashboardCard {
-        SectionLabel(stringResource(R.string.ult_today))
-        Spacer(Modifier.height(6.dp))
-        Text("%,d".format(s.steps), style = MetricValueStyle, color = scheme.onSurface)
-        Spacer(Modifier.height(10.dp))
-        BarSparkline(s.weekly.map { it.toFloat() }, scheme.primary, scheme.surfaceContainerHighest)
+    val tone = Tones.activity
+    DashboardCard(tone = tone) {
+        Row {
+            SectionLabel(stringResource(R.string.ult_today), Modifier.weight(1f))
+            if (s.goal > 0) SectionLabel(stringResource(R.string.ult_pct_of_goal, s.steps * 100 / s.goal))
+        }
         Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.ult_dist_kcal_goal_int, s.distanceKm, s.kcal, s.goal),
-            color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
-        )
+        MetricValue("%,d".format(s.steps), stringResource(R.string.ult_metric_steps))
+        if (s.goal > 0) {
+            Spacer(Modifier.height(14.dp))
+            WavyProgress(s.steps.toFloat() / s.goal, color = tone.accent, trackColor = tone.accent.copy(alpha = 0.3f))
+            Spacer(Modifier.height(10.dp))
+            TileNote(
+                if (s.steps >= s.goal) stringResource(R.string.ult_goal_met)
+                else stringResource(R.string.ult_steps_left, s.goal - s.steps),
+            )
+        }
     }
-    DashboardCard {
+    StatPair(
+        stringResource(R.string.ult_distance), "%.1f".format(s.distanceKm), "km",
+        stringResource(R.string.ult_energy), "%,d".format(s.kcal), "kcal",
+        tone,
+    )
+    if (s.weekly.isEmpty()) return
+    val dates = remember(s.weekly.size) { lastDays(s.weekly.size) }
+    val short = remember { SimpleDateFormat("EEE", Locale.getDefault()) }
+    val long = remember { SimpleDateFormat("EEEE d", Locale.getDefault()) }
+    DashboardCard(tone = tone) {
         SectionLabel(stringResource(R.string.ult_last_7_days))
-        Spacer(Modifier.height(8.dp))
-        s.weekly.reversed().forEachIndexed { idx, v ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(if (idx == 0) stringResource(R.string.ult_today) else "-$idx d", color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.ult_steps_count, v), color = scheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        if (s.goal > 0) {
+            Spacer(Modifier.height(4.dp))
+            TileNote(stringResource(R.string.ult_days_on_goal, s.weekly.count { it >= s.goal }, s.weekly.size))
+        }
+        Spacer(Modifier.height(14.dp))
+        DayBars(s.weekly, dates.map { short.format(it) }, tone, s.goal)
+        Spacer(Modifier.height(10.dp))
+        for (i in s.weekly.indices.reversed()) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    if (i == s.weekly.lastIndex) stringResource(R.string.ult_today)
+                    else long.format(dates[i]).replaceFirstChar { it.titlecase(Locale.getDefault()) },
+                    style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f),
+                )
+                if (s.goal > 0 && s.weekly[i] >= s.goal) {
+                    Icon(Icons.Filled.Check, stringResource(R.string.ult_goal_met), Modifier.size(18.dp), tint = tone.accent)
+                }
+                Text("%,d".format(s.weekly[i]), style = MaterialTheme.typography.titleMedium)
             }
         }
     }
 }
 
-@Composable
-private fun HeartDetail(data: DashboardData?) {
-    val h = data?.heart
-    val scheme = MaterialTheme.colorScheme
-    if (h == null) { EmptyCard(stringResource(R.string.ult_no_hr_data)) ; return }
-    DashboardCard {
-        SectionLabel(stringResource(R.string.ult_heart_rate))
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text("${h.currentBpm}", style = MetricValueStyle, color = scheme.onSurface)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.ult_bpm), color = scheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
-        }
-        if (h.recent.size >= 2) {
-            Spacer(Modifier.height(10.dp))
-            Sparkline(h.recent.map { it.toFloat() }, scheme.error)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.ult_resting_bpm, h.restingBpm), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        if (h.spo2 > 0) Text(stringResource(R.string.ult_spo2_value, h.spo2), color = scheme.secondary, style = MaterialTheme.typography.bodyMedium)
-    }
+/** The last [count] days, oldest first and today last. */
+private fun lastDays(count: Int): List<Date> = List(count) { i ->
+    Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, i - count + 1) }.time
 }
 
 @Composable
-private fun SleepDetail(data: DashboardData?) {
-    val sl = data?.sleepStress
-    val scheme = MaterialTheme.colorScheme
-    if (sl == null) { EmptyCard(stringResource(R.string.ult_no_sleep_data)) ; return }
-    DashboardCard {
-        SectionLabel(stringResource(R.string.ult_last_night_sleep))
-        Spacer(Modifier.height(6.dp))
-        Text(String.format(Locale.getDefault(), "%dh %02dm", sl.sleepMinutes / 60, sl.sleepMinutes % 60),
-            style = MetricValueStyle, color = scheme.onSurface)
-        if (sl.stressLevel > 0) {
-            Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.ult_stress_level, sl.stressLevel), color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+private fun HeartDetail(data: DashboardData?) {
+    val h = data?.heart
+    if (h == null) { EmptyCard(stringResource(R.string.ult_no_hr_data)) ; return }
+    val tone = Tones.heart
+    val readings = h.recent.filter { it > 0 }
+    DashboardCard(tone = tone) {
+        SectionLabel(stringResource(R.string.ult_pulse))
+        Spacer(Modifier.height(8.dp))
+        if (h.currentBpm > 0) MetricValue("${h.currentBpm}", stringResource(R.string.ult_bpm)) else TileNoData()
+        if (readings.size >= 2) {
+            Spacer(Modifier.height(14.dp))
+            Sparkline(readings.map { it.toFloat() }, tone.accent, height = 96.dp)
+            Spacer(Modifier.height(8.dp))
+            TileNote(
+                stringResource(R.string.ult_recent_readings) + " · " +
+                    stringResource(R.string.ult_readings_range, readings.min(), readings.max()),
+            )
         }
     }
+    StatPair(
+        stringResource(R.string.ult_resting), h.restingBpm.takeIf { it > 0 }?.toString(), stringResource(R.string.ult_bpm),
+        stringResource(R.string.ult_spo2), h.spo2.takeIf { it > 0 }?.toString(), "%",
+        tone,
+    )
+    if (h.ecg != null) {
+        val context = LocalContext.current
+        DashboardCard(onClick = { context.startActivity(UltimateHealthMeasurementsActivity.intent(context)) }, tone = tone) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.ult_health_measurements), style = MaterialTheme.typography.titleMedium)
+                    TileNote(stringResource(R.string.ult_health_measurements_sub))
+                }
+                Icon(Icons.Filled.ChevronRight, contentDescription = null)
+            }
+        }
+    }
+}
+
+/** Two small tiles side by side; a null value reads as "no data yet". */
+@Composable
+private fun StatPair(
+    title1: String, value1: String?, unit1: String,
+    title2: String, value2: String?, unit2: String,
+    tone: MetricTone,
+) {
+    @Composable
+    fun Stat(title: String, value: String?, unit: String, modifier: Modifier) = DashboardCard(modifier = modifier, tone = tone) {
+        SectionLabel(title)
+        Spacer(Modifier.height(8.dp))
+        if (value != null) MetricValue(value, unit) else TileNoData()
+    }
+    TilePair(first = { Stat(title1, value1, unit1, it) }, second = { Stat(title2, value2, unit2, it) }, minHeight = 96.dp)
 }
 
 /** One activity type present in the workout list, for the filter chips. */
@@ -241,53 +305,51 @@ private fun WorkoutsDetail(workouts: List<WorkoutRow>, onOpenWorkout: (WorkoutRo
     val shown = if (selected == null) workouts else workouts.filter { it.activityKindCode == selected }
 
     shown.forEach { w ->
-        Box(Modifier.clickable { onOpenWorkout(w) }) {
-            DashboardCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Type icon in a tinted circle.
-                    Box(
-                        Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(scheme.surfaceContainerHighest),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Image(
-                            painter = painterResource(w.iconRes),
-                            contentDescription = w.typeLabel.ifEmpty { null },
-                            colorFilter = ColorFilter.tint(scheme.primary),
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.fillMaxWidth()) {
-                        // Localized activity type name as the primary line.
+        DashboardCard(onClick = { onOpenWorkout(w) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // Type icon in a tinted circle.
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(scheme.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(w.iconRes),
+                        contentDescription = w.typeLabel.ifEmpty { null },
+                        colorFilter = ColorFilter.tint(scheme.onSecondaryContainer),
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    // Localized activity type name as the primary line.
+                    Text(
+                        w.typeLabel.ifEmpty { w.title },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onSurface,
+                    )
+                    // Custom device name, only when it differs from the type.
+                    if (w.title.isNotBlank() && w.title != w.typeLabel) {
                         Text(
-                            w.typeLabel.ifEmpty { w.title },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = scheme.onSurface,
-                        )
-                        // Custom device name, only when it differs from the type.
-                        if (w.title.isNotBlank() && w.title != w.typeLabel) {
-                            Text(
-                                w.title,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSurfaceVariant,
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            w.line.ifEmpty { WorkoutMath.shortDuration(w.durationSeconds) },
-                            color = scheme.onSurface,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Text(
-                            w.whenLabel,
+                            w.title,
+                            style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        w.line.ifEmpty { WorkoutMath.shortDuration(w.durationSeconds) },
+                        color = scheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        w.whenLabel,
+                        color = scheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
             }
         }

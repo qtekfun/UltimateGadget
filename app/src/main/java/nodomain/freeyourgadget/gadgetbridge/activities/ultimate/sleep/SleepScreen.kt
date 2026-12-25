@@ -59,6 +59,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DashboardCard
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.SectionLabel
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileGap
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Tones
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricTone
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.MetricValueStyle
 import java.util.Locale
 
@@ -92,7 +95,7 @@ fun SleepScreen(
         Column(
             Modifier.fillMaxSize().padding(inner).verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(TileGap),
         ) {
             DaySelector(state, onPreviousDay, onNextDay)
             when {
@@ -102,7 +105,6 @@ fun SleepScreen(
                     val d = state.data
                     ScoreCard(d)
                     HypnogramCard(d)
-                    SummaryCard(d)
                     if (d.trueSleep) TrueSleepCard(d)
                     if (d.spo2Avg > 0) Spo2Card(d)
                     if (d.naps.isNotEmpty()) NapsCard(d)
@@ -124,7 +126,7 @@ private fun DaySelector(state: SleepUiState, onPrev: () -> Unit, onNext: () -> U
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 SectionLabel(if (state.isToday) stringResource(R.string.ult_today) else stringResource(R.string.ult_night_of))
                 Spacer(Modifier.height(2.dp))
-                Text(state.dayLabel, style = MaterialTheme.typography.titleMedium, color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
+                Text(state.dayLabel, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
             IconButton(onClick = onNext, enabled = !state.isToday) {
                 Icon(
@@ -138,51 +140,45 @@ private fun DaySelector(state: SleepUiState, onPrev: () -> Unit, onNext: () -> U
 
 @Composable
 private fun ScoreCard(d: SleepDayData) {
-    val scheme = MaterialTheme.colorScheme
-    val color = when {
-        d.score >= 80 -> scheme.secondary
-        d.score >= 50 -> scheme.tertiary
-        else -> scheme.error
-    }
-    DashboardCard {
+    DashboardCard(tone = Tones.sleep) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             SectionLabel(stringResource(R.string.ult_sleep_score))
             Text(
                 if (d.scoreNative) stringResource(R.string.ult_from_device) else stringResource(R.string.ult_sleep_estimated),
-                style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
             )
         }
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text("${d.score}", style = MetricValueStyle, color = color)
+            Text("${d.score}", style = MetricValueStyle)
             Spacer(Modifier.width(8.dp))
-            Text(scoreLabel(d.score), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface, modifier = Modifier.padding(bottom = 6.dp))
+            Text(scoreLabel(d.score), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(hoursMinutes(d.totalMin), style = MaterialTheme.typography.headlineSmall, color = scheme.onSurface, fontWeight = FontWeight.Bold)
+            Text(hoursMinutes(d.totalMin), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.ult_slept_range, d.sleepStartLabel, d.sleepEndLabel), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 2.dp))
+            Text(stringResource(R.string.ult_slept_range, d.sleepStartLabel, d.sleepEndLabel), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 2.dp))
         }
     }
 }
 
 @Composable
 private fun HypnogramCard(d: SleepDayData) {
-    val scheme = MaterialTheme.colorScheme
-    val colors = phaseColors(scheme)
-    DashboardCard {
+    val tone = Tones.sleep
+    val colors = phaseColors(tone)
+    DashboardCard(tone = tone) {
         SectionLabel(stringResource(R.string.ult_sleep_stages))
         Spacer(Modifier.height(10.dp))
         if (d.segments.isEmpty()) {
-            Text(stringResource(R.string.ult_no_stage_detail), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.ult_no_stage_detail), style = MaterialTheme.typography.bodyMedium)
         } else {
             val totalMin = ((d.sessionEndMillis - d.sessionStartMillis) / 60000L).toInt().coerceAtLeast(1)
-            Hypnogram(d.segments, totalMin, colors, scheme.surfaceContainerHighest)
+            Hypnogram(d.segments, totalMin, colors, tone.accent)
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(d.sleepStartLabel, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-                Text(d.sleepEndLabel, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                Text(d.sleepStartLabel, style = MaterialTheme.typography.labelSmall)
+                Text(d.sleepEndLabel, style = MaterialTheme.typography.labelSmall)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -201,7 +197,7 @@ private fun Hypnogram(segments: List<SleepSegment>, totalMin: Int, colors: Map<S
         lanes.forEachIndexed { i, _ ->
             val cy = laneH * i + (laneH - barH) / 2f
             drawRoundRect(
-                color = track.copy(alpha = 0.25f),
+                color = track.copy(alpha = 0.1f),
                 topLeft = Offset(0f, cy),
                 size = Size(size.width, barH),
                 cornerRadius = CornerRadius(barH / 2, barH / 2),
@@ -225,49 +221,32 @@ private fun Hypnogram(segments: List<SleepSegment>, totalMin: Int, colors: Map<S
 @Composable
 private fun PhaseLegend(d: SleepDayData, colors: Map<SleepPhase, Color>) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LegendRow(colors[SleepPhase.DEEP]!!, stringResource(R.string.ult_deep), d.deepMin, d.totalMin)
+        // Same order as the lanes above, so each row can also be found by its position.
+        LegendRow(colors[SleepPhase.AWAKE]!!, stringResource(R.string.ult_awake), d.awakeMin, d.totalMin)
         LegendRow(colors[SleepPhase.REM]!!, stringResource(R.string.ult_rem), d.remMin, d.totalMin)
         LegendRow(colors[SleepPhase.LIGHT]!!, stringResource(R.string.ult_light), d.lightMin, d.totalMin)
-        LegendRow(colors[SleepPhase.AWAKE]!!, stringResource(R.string.ult_awake), d.awakeMin, d.totalMin)
+        LegendRow(colors[SleepPhase.DEEP]!!, stringResource(R.string.ult_deep), d.deepMin, d.totalMin)
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            Text(stringResource(R.string.ult_awakenings), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text("${d.awakenings}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
 @Composable
 private fun LegendRow(color: Color, label: String, minutes: Int, totalMin: Int) {
-    val scheme = MaterialTheme.colorScheme
     val pct = if (totalMin > 0) (minutes * 100 / totalMin) else 0
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface, modifier = Modifier.weight(1f))
-        Text("${hoursMinutes(minutes)} · $pct%", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun SummaryCard(d: SleepDayData) {
-    val scheme = MaterialTheme.colorScheme
-    DashboardCard {
-        SectionLabel(stringResource(R.string.ult_summary))
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Stat(stringResource(R.string.ult_total), hoursMinutes(d.totalMin), scheme.onSurface)
-            Stat(stringResource(R.string.ult_deep), hoursMinutes(d.deepMin), scheme.onSurface)
-            Stat(stringResource(R.string.ult_rem), hoursMinutes(d.remMin), scheme.onSurface)
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Stat(stringResource(R.string.ult_light), hoursMinutes(d.lightMin), scheme.onSurface)
-            Stat(stringResource(R.string.ult_awake), hoursMinutes(d.awakeMin), scheme.onSurface)
-            Stat(stringResource(R.string.ult_awakenings), "${d.awakenings}", scheme.onSurface)
-        }
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text("${hoursMinutes(minutes)} · $pct%", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
 /** Huawei TrueSleep extras the watch recorded for the night (only the fields actually present). */
 @Composable
 private fun TrueSleepCard(d: SleepDayData) {
-    val scheme = MaterialTheme.colorScheme
     val lEfficiency = stringResource(R.string.ult_efficiency)
     val lLatency = stringResource(R.string.ult_latency)
     val lPulse = stringResource(R.string.ult_pulse)
@@ -294,9 +273,9 @@ private fun TrueSleepCard(d: SleepDayData) {
         Spacer(Modifier.height(10.dp))
         items.chunked(3).forEachIndexed { i, row ->
             if (i > 0) Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                row.forEach { (l, v) -> Stat(l, v, scheme.onSurface) }
-                repeat(3 - row.size) { Stat("", "", scheme.onSurface) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (l, v) -> Stat(l, v, Modifier.weight(1f)) }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -305,27 +284,28 @@ private fun TrueSleepCard(d: SleepDayData) {
 @Composable
 private fun Spo2Card(d: SleepDayData) {
     val scheme = MaterialTheme.colorScheme
-    DashboardCard {
+    val tone = Tones.heart
+    DashboardCard(tone = tone) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             SectionLabel(stringResource(R.string.ult_spo2_night))
-            Text(stringResource(R.string.ult_spo2_min_avg, d.spo2Min, d.spo2Avg), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.ult_spo2_min_avg, d.spo2Min, d.spo2Avg), style = MaterialTheme.typography.labelSmall)
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text("${d.spo2Avg}", style = MetricValueStyle, color = scheme.secondary)
+            Text("${d.spo2Avg}", style = MetricValueStyle)
             Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.ult_pct_avg), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
+            Text(stringResource(R.string.ult_pct_avg), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 4.dp))
         }
         if (d.spo2Samples.size >= 2) {
             Spacer(Modifier.height(10.dp))
-            Spo2Bars(d.spo2Samples, scheme.secondary, scheme.error, scheme.surfaceContainerHighest)
+            Spo2Bars(d.spo2Samples, tone.accent.copy(alpha = 0.6f), scheme.error)
         }
     }
 }
 
 /** SpO2 bar chart: each reading scaled in 90..100%, readings below 90% drawn in the alert color. */
 @Composable
-private fun Spo2Bars(values: List<Int>, normal: Color, low: Color, track: Color) {
+private fun Spo2Bars(values: List<Int>, normal: Color, low: Color) {
     Canvas(Modifier.fillMaxWidth().height(60.dp)) {
         if (values.isEmpty()) return@Canvas
         val floor = 90f
@@ -347,25 +327,23 @@ private fun Spo2Bars(values: List<Int>, normal: Color, low: Color, track: Color)
 
 @Composable
 private fun NapsCard(d: SleepDayData) {
-    val scheme = MaterialTheme.colorScheme
-    DashboardCard {
+    DashboardCard(tone = Tones.sleep) {
         SectionLabel(stringResource(R.string.ult_naps))
         Spacer(Modifier.height(8.dp))
         d.naps.forEach { nap ->
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${nap.startLabel}–${nap.endLabel}", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                Text(hoursMinutes(nap.durationMin), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
+                Text("${nap.startLabel}–${nap.endLabel}", style = MaterialTheme.typography.bodyMedium)
+                Text(hoursMinutes(nap.durationMin), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             }
         }
     }
 }
 
 @Composable
-private fun Stat(label: String, value: String, valueColor: Color) {
-    val scheme = MaterialTheme.colorScheme
-    Column(horizontalAlignment = Alignment.Start) {
-        Text(value, style = MaterialTheme.typography.titleLarge, color = valueColor, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+private fun Stat(label: String, value: String, modifier: Modifier) {
+    Column(modifier) {
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -385,11 +363,11 @@ private fun EmptyCard() {
     }
 }
 
-private fun phaseColors(scheme: androidx.compose.material3.ColorScheme): Map<SleepPhase, Color> = mapOf(
-    SleepPhase.DEEP to scheme.primary,
-    SleepPhase.REM to scheme.secondary,
-    SleepPhase.LIGHT to scheme.primaryContainer,
-    SleepPhase.AWAKE to scheme.tertiary,
+private fun phaseColors(tone: MetricTone): Map<SleepPhase, Color> = mapOf(
+    SleepPhase.DEEP to tone.onContainer,
+    SleepPhase.REM to tone.accent,
+    SleepPhase.LIGHT to tone.accent.copy(alpha = 0.55f),
+    SleepPhase.AWAKE to tone.accent.copy(alpha = 0.3f),
 )
 
 private fun hoursMinutes(min: Int): String =
