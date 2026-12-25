@@ -2,6 +2,11 @@
 
 <!-- For contributors: do not modify this file - the project maintainers will update it as needed -->
 
+#### 0.115.38
+
+* **New watch screen**: the state and battery are shown large at the top, sync, find and disconnect are now buttons, and the other options are grouped in lists with an icon each
+* Watch screen: sync and find are disabled until the watch is ready; before, tapping them too early did nothing
+
 #### 0.115.37
 
 * **New home screen**: your metrics are now a mosaic of tiles, with a fixed colour for each kind of data (activity, heart, sleep) in the light and dark themes. Pulse, SpO₂, sleep and stress each have their own tile. Your card order and hidden cards are kept
