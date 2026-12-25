@@ -2,6 +2,12 @@
 
 <!-- For contributors: do not modify this file - the project maintainers will update it as needed -->
 
+#### 0.115.41
+
+* **Settings and the remaining screens redesigned**: settings, watch settings, notifications, contacts and about are now grouped lists, and alarms, reminders, timers, music, watchfaces, maps, golf and the rest share the same cards, titles and top bar
+* Pressing a card no longer highlights its square corners
+* Adding a watch, the welcome screen, exporting a workout and the watch settings had texts that were always in English; they are now translated
+
 #### 0.115.40
 
 * **New health screens**: steps, pulse, sleep, readiness, performance, reports, goals and workouts now match the home screen, with the same fixed colour for each kind of data
