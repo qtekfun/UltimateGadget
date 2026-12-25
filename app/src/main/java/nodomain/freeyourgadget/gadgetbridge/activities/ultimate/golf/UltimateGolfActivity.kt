@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.golf
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.workout.EffortCard
@@ -414,7 +415,7 @@ private fun GolfRouteCard(track: List<LatLon>?, hasBaseMap: Boolean) {
                 style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
             )
             track == null -> Box(
-                Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(14.dp))
+                Modifier.fillMaxWidth().height(260.dp).clip(CardShape)
                     .background(scheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center,
             ) { CircularProgressIndicator(color = scheme.primary) }
@@ -429,7 +430,7 @@ private fun GolfRouteCard(track: List<LatLon>?, hasBaseMap: Boolean) {
                     e.drawTrack(track); e.fitTo(track)
                 }
                 Box(
-                    Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(14.dp)),
+                    Modifier.fillMaxWidth().height(260.dp).clip(CardShape),
                 ) {
                     UltimateMapView(
                         modifier = Modifier.fillMaxSize(),
@@ -450,7 +451,7 @@ private fun GolfCard(content: @Composable androidx.compose.foundation.layout.Col
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(CardShape)
             .background(scheme.surfaceContainer)
             .padding(16.dp),
         content = content,

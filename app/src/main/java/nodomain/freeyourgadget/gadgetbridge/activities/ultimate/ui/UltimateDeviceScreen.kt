@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.ui
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.groupShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -214,13 +215,6 @@ private fun ButtonContent(opt: DeviceOptionUi) {
         Icon(optionIcon(opt.id), contentDescription = null, modifier = Modifier.size(20.dp))
         Text(opt.title, style = MaterialTheme.typography.titleMedium)
     }
-}
-
-/** Rows of a section read as one block: big outer corners, small ones between rows. */
-internal fun groupShape(first: Boolean, last: Boolean): Shape {
-    val top = if (first) 24.dp else 6.dp
-    val bottom = if (last) 24.dp else 6.dp
-    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
 @Composable

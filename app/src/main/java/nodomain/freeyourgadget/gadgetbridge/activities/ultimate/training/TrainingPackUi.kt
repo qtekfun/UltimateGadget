@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.training
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -69,7 +69,7 @@ fun installPackFromUri(context: Context, uri: Uri): PackManifest =
 @Composable
 fun PackBanner(onImport: () -> Unit, onDownload: (() -> Unit)?) {
     val palette = LocalUltimatePalette.current
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
+    Card(Modifier.fillMaxWidth(), shape = CardShape, colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.ult_train_pack_banner_title), style = MaterialTheme.typography.titleMedium, color = palette.onSurface)
             Text(stringResource(R.string.ult_train_pack_banner_text), style = MaterialTheme.typography.bodySmall, color = palette.onSurfaceVariant)

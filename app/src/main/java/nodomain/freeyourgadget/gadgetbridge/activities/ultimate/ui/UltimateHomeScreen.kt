@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.ui
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.SectionLabelStyle
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.groupShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -228,10 +230,10 @@ fun UltimateOverflowMenu(
 fun SectionHeader(text: String) {
     val palette = LocalUltimatePalette.current
     Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
+        text,
+        style = SectionLabelStyle,
         color = palette.onSurfaceVariant,
-        modifier = Modifier.padding(top = 10.dp, bottom = 2.dp, start = 4.dp),
+        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp, start = 6.dp),
     )
 }
 

@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.onboarding
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -144,8 +145,7 @@ private fun WelcomeScreen(onStart: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Text(
-                "Your watch, your data. Sync, view and control your device without clouds " +
-                    "or third-party accounts.",
+                stringResource(R.string.ult_wel_intro),
                 style = MaterialTheme.typography.bodyLarge,
                 color = palette.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -192,7 +192,7 @@ private fun FeatureRow(icon: ImageVector, title: String, summary: String) {
     val palette = LocalUltimatePalette.current
     Card(
         Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Row(

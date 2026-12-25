@@ -185,7 +185,7 @@ fun ExercisePicker(catalog: TrainingCatalog, store: TrainingStore, onPick: (Exer
                     title = { Text(stringResource(R.string.ult_train_add_exercise)) },
                     navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.ult_back)) } },
                     actions = { IconButton(onClick = { creating = true }) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.ult_train_create_exercise)) } },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.surface, titleContentColor = palette.onSurface, navigationIconContentColor = palette.onSurface, actionIconContentColor = palette.onSurface),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.background, titleContentColor = palette.onSurface, navigationIconContentColor = palette.onSurface, actionIconContentColor = palette.onSurface),
                 )
             },
         ) { inner ->

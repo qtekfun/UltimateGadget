@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.ui
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.Check
@@ -89,7 +89,7 @@ fun AddDeviceScreen(
 
             Spacer(Modifier.height(28.dp))
             Text(
-                "ADD DEVICE",
+                stringResource(R.string.ult_add_device_label),
                 style = SectionLabelStyle,
                 color = palette.secondary,
             )
@@ -119,7 +119,7 @@ fun AddDeviceScreen(
                 Button(
                     onClick = onRequestPermissions,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CardShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.primary,
                         contentColor = palette.onPrimary,
@@ -133,7 +133,7 @@ fun AddDeviceScreen(
                 Button(
                     onClick = onStartDiscovery,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CardShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.primary,
                         contentColor = palette.onPrimary,
@@ -152,7 +152,7 @@ fun AddDeviceScreen(
 private fun PermissionNote(text: String) {
     val palette = LocalUltimatePalette.current
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = CardShape,
         color = palette.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {

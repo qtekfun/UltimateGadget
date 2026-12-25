@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.health
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -36,7 +37,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -126,7 +126,7 @@ class UltimateHealthMeasurementsActivity : ComponentActivity() {
                             Column(
                                 Modifier
                                     .fillMaxWidth()
-                                    .background(palette.surfaceContainer, RoundedCornerShape(16.dp))
+                                    .background(palette.surfaceContainer, CardShape)
                                     .clickable { selected = m }
                                     .padding(16.dp),
                             ) {
@@ -177,7 +177,7 @@ class UltimateHealthMeasurementsActivity : ComponentActivity() {
         Box(
             Modifier
                 .fillMaxWidth()
-                .background(palette.surfaceContainer, RoundedCornerShape(16.dp))
+                .background(palette.surfaceContainer, CardShape)
                 .horizontalScroll(rememberScrollState()),
         ) {
             Canvas(Modifier.width((seconds * 120).dp).height(220.dp).padding(8.dp)) {

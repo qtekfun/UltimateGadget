@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.withings
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -155,7 +155,7 @@ class UltimateWithingsCalibrationActivity : ComponentActivity() {
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .background(palette.surfaceContainer, RoundedCornerShape(20.dp))
+                        .background(palette.surfaceContainer, CardShape)
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

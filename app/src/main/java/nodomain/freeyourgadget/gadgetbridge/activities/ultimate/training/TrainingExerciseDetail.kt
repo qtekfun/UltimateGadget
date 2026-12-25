@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.training
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.graphics.BitmapFactory
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -32,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -260,7 +260,7 @@ private fun ExerciseMedia(e: Exercise) {
                 val palette = LocalUltimatePalette.current
                 AnimatedDrawableView(
                     a.drawable,
-                    Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(16.dp)).background(palette.surfaceContainer)
+                    Modifier.fillMaxWidth().height(240.dp).clip(CardShape).background(palette.surfaceContainer)
                         .semantics { contentDescription = description }.testTag("ex_anim"),
                 )
             }
@@ -274,7 +274,7 @@ private fun ExerciseMedia(e: Exercise) {
     }
 }
 
-private val MEDIA_FRAME = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(16.dp))
+private val MEDIA_FRAME = Modifier.fillMaxWidth().height(240.dp).clip(CardShape)
 
 @Composable
 private fun IconFrame() {

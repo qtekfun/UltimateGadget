@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.clock
 
+import androidx.compose.ui.draw.clip
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -41,7 +43,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -414,8 +415,8 @@ private fun TimerCard(
     val remaining = timer.remainingMs(tick)
     val active = timer.isRunning
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onEdit),
-        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth().clip(CardShape).clickable(onClick = onEdit),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -490,7 +491,7 @@ private fun TimerEditor(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Text(stringResource(R.string.ult_duration).uppercase(), style = MaterialTheme.typography.labelMedium, color = palette.onSurfaceVariant)
+            Text(stringResource(R.string.ult_duration), style = MaterialTheme.typography.labelMedium, color = palette.onSurfaceVariant)
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -524,7 +525,7 @@ private fun DurationStepper(
     val palette = LocalUltimatePalette.current
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Column(
@@ -532,7 +533,7 @@ private fun DurationStepper(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = palette.onSurfaceVariant)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = palette.onSurfaceVariant)
             IconButton(onClick = { onChange(if (value >= max) min else value + 1) }) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.ult_more), tint = palette.primary)
             }

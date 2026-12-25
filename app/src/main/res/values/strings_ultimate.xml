@@ -989,4 +989,21 @@
     <string name="ult_load_risk">Much heavier than you are used to: take it easy</string>
     <string name="ult_recovery_drop">Dropped %1$d bpm after the workout (%2$d → %3$d)</string>
     <string name="ult_recovery_after">%1$d → %2$d bpm after the workout</string>
+    <string name="ult_classic_settings_sub">Battery, developer, authentication and other settings that are only there</string>
+    <string name="ult_no_device_settings">There are no settings to show for this device.</string>
+    <string name="ult_exp_saved">Workout saved</string>
+    <string name="ult_exp_save_error">Could not save the workout</string>
+    <string name="ult_exp_share_title">Share workout</string>
+    <string name="ult_exp_gpx_hint">Route and sensors</string>
+    <string name="ult_exp_share_fmt">Share %1$s</string>
+    <string name="ult_exp_save_fmt">Save %1$s</string>
+    <string name="ult_wel_intro">Your watch, your data. Sync, view and control your device without clouds or third-party accounts.</string>
+    <string name="ult_login_xiaomi_hint">Sign in to your Xiaomi (Mi Fitness) account. The key is captured automatically once verification is complete.</string>
+    <string name="ult_login_zepp_hint">Sign in to your Amazfit/Zepp account. The key is captured automatically once verification is complete.</string>
+    <string name="ult_disc_searching">Searching for nearby devices…</string>
+    <string name="ult_disc_none">No devices found</string>
+    <string name="ult_disc_hint">Put the device in pairing mode and keep it close.</string>
+    <string name="ult_disc_perm_title">Permission needed</string>
+    <string name="ult_disc_perm_msg">We need Bluetooth permission (and location on older Android versions) to scan for devices.</string>
+    <string name="ult_add_device_label">Add device</string>
 </resources>

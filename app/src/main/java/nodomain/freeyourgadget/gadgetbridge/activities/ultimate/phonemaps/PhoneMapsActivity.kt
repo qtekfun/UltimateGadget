@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.phonemaps
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import android.os.Bundle
@@ -32,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
@@ -108,7 +108,7 @@ private fun PhoneMapsScreen(onBack: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = palette.surface,
+                    containerColor = palette.background,
                     titleContentColor = palette.onSurface,
                     navigationIconContentColor = palette.onSurface,
                 ),
@@ -154,7 +154,7 @@ private fun PhoneMapsScreen(onBack: () -> Unit) {
                         val busy = downloadingId == r.id
                         Card(
                             Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = CardShape,
                             colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
                         ) {
                             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -199,7 +199,7 @@ private fun PhoneMapsScreen(onBack: () -> Unit) {
                 items(maps, key = { it.name }) { m ->
                     Card(
                         Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = CardShape,
                         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
                     ) {
                         Row(

@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.golf
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import android.content.BroadcastReceiver
@@ -39,7 +40,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -423,7 +423,7 @@ class UltimateGolfCoursesActivity : AppCompatActivity() {
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .background(palette.primary, RoundedCornerShape(16.dp))
+                            .background(palette.primary, CardShape)
                             .clickable(enabled = deviceRefresh >= 0 && device?.isInitialized == true) { pickBin.launch(arrayOf("*/*")) }
                             .padding(vertical = 14.dp),
                         contentAlignment = Alignment.Center,
@@ -435,7 +435,7 @@ class UltimateGolfCoursesActivity : AppCompatActivity() {
                             Modifier
                                 .fillMaxWidth()
                                 .padding(top = 8.dp)
-                                .background(palette.surfaceContainer, RoundedCornerShape(16.dp))
+                                .background(palette.surfaceContainer, CardShape)
                                 .clickable(enabled = deviceRefresh >= 0 && device?.isInitialized == true) {
                                     pickFromCatalog.launch(Intent(this@UltimateGolfCoursesActivity, UltimateGolfCatalogActivity::class.java))
                                 }
@@ -490,7 +490,7 @@ class UltimateGolfCoursesActivity : AppCompatActivity() {
                             Row(
                                 Modifier
                                     .fillMaxWidth()
-                                    .background(if (isSel) palette.secondaryContainer else palette.surfaceContainer, RoundedCornerShape(16.dp))
+                                    .background(if (isSel) palette.secondaryContainer else palette.surfaceContainer, CardShape)
                                     .clickable(enabled = selectMode) { toggle(item.courseId) }
                                     .padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically,

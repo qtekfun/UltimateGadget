@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.install
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.Intent
@@ -32,7 +33,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material3.Button
@@ -209,7 +209,7 @@ private fun RemoveDeviceScreen(
     ) {
         Card(
             Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = CardShape,
             colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
         ) {
             Column(

@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.install
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import androidx.compose.ui.res.stringResource
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -35,7 +36,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -395,7 +395,7 @@ private fun InstallScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = palette.surface,
+                    containerColor = palette.background,
                     titleContentColor = palette.onSurface,
                     navigationIconContentColor = palette.onSurface,
                 ),
@@ -410,7 +410,7 @@ private fun InstallScreen(
             if (ui.itemName != null || ui.preview != null) {
                 Card(
                     Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = CardShape,
                     colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
                 ) {
                     Row(

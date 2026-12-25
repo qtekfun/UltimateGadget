@@ -16,6 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.settings
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.groupRow
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.SectionLabelStyle
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.RowGroup
 import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.content.Intent
@@ -33,14 +36,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -146,7 +146,7 @@ fun UltimateSettingsScreen(onBack: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = palette.surface,
+                    containerColor = palette.background,
                     titleContentColor = palette.onSurface,
                     navigationIconContentColor = palette.onSurface,
                 ),
@@ -281,20 +281,13 @@ fun UltimateSettingsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun SettingsSection(title: String, content: @Composable () -> Unit) {
-    val palette = LocalUltimatePalette.current
     Text(
-        title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = palette.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp, start = 4.dp),
+        title,
+        style = SectionLabelStyle,
+        color = LocalUltimatePalette.current.onSurfaceVariant,
+        modifier = Modifier.padding(top = 10.dp, start = 6.dp),
     )
-    Card(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
-    ) {
-        Column(Modifier.padding(vertical = 4.dp)) { content() }
-    }
+    RowGroup { content() }
 }
 
 @Composable
@@ -303,12 +296,13 @@ private fun ToggleRow(title: String, key: String, default: Boolean) {
     var checked by remember { mutableStateOf(readBool(key, default)) }
     Row(
         Modifier
-            .fillMaxWidth()
+            .groupRow()
             .clickable {
                 checked = !checked
                 writeBool(key, checked)
             }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -355,9 +349,10 @@ private fun SelectRow(
 
     Row(
         Modifier
-            .fillMaxWidth()
+            .groupRow()
             .clickable { dialogOpen = true }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -424,9 +419,10 @@ private fun NavRow(title: String, onClick: () -> Unit) {
     val palette = LocalUltimatePalette.current
     Row(
         Modifier
-            .fillMaxWidth()
+            .groupRow()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

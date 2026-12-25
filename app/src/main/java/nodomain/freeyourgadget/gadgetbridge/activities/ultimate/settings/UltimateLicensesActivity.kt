@@ -16,6 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.settings
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.GroupGap
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.groupShape
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -31,8 +34,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -98,13 +99,13 @@ class UltimateLicensesActivity : AppCompatActivity() {
                     LazyColumn(
                         Modifier.fillMaxSize().padding(inner),
                         contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(GroupGap),
                     ) {
-                        items(licenses, key = { it.name + it.url }) { lic ->
+                        itemsIndexed(licenses, key = { _, it -> it.name + it.url }) { i, lic ->
                             Column(
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(groupShape(i == 0, i == licenses.lastIndex))
                                     .background(scheme.surfaceContainer)
                                     .clickable {
                                         runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(lic.url))) }
