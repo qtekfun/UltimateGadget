@@ -1,13 +1,13 @@
 # Builds and publishes the map-downloader companion app (sidecar) as its OWN independent release,
 # pinned to the fixed tag "maps-downloader" (a rolling "latest" for the sidecar). It runs only when
-# the sidecar actually changes (push to main under mapdownloader/**), or on manual dispatch — not
+# the sidecar actually changes (push to master under mapdownloader/**), or on manual dispatch — not
 # with every UltimateGadget app version. The sidecar release is never marked as the repo's "Latest";
 # the app release keeps that badge.
 name: Sidecar (map downloader)
 
 on:
   push:
-    branches: [master, main]
+    branches: [master]
     paths:
       - "mapdownloader/**"
       - "mapsdl-core/**"
