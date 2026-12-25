@@ -16,6 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.contacts
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.GroupGap
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.groupShape
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -32,8 +35,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -168,13 +169,13 @@ private fun ContactsScreen(device: GBDevice, onBack: () -> Unit) {
             LazyColumn(
                 Modifier.fillMaxSize().padding(inner),
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(GroupGap),
             ) {
-                items(contacts, key = { it.contactId ?: it.hashCode().toString() }) { c ->
+                itemsIndexed(contacts, key = { _, it -> it.contactId ?: it.hashCode().toString() }) { i, c ->
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(groupShape(i == 0, i == contacts.lastIndex))
                             .background(scheme.surfaceContainer)
                             .clickable { editing = c }
                             .padding(horizontal = 14.dp, vertical = 10.dp),

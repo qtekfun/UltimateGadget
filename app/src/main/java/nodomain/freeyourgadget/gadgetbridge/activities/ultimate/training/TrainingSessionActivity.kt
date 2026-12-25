@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.training
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -37,7 +38,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -169,7 +169,7 @@ private fun ActiveSessionScreen(initial: Session, store: TrainingStore, onClose:
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.surface, titleContentColor = palette.onSurface, navigationIconContentColor = palette.onSurface, actionIconContentColor = palette.onSurface),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.background, titleContentColor = palette.onSurface, navigationIconContentColor = palette.onSurface, actionIconContentColor = palette.onSurface),
             )
         },
         bottomBar = {
@@ -253,7 +253,7 @@ private fun ExerciseCard(
     var menu by remember { mutableStateOf(false) }
     var editRest by remember { mutableStateOf(false) }
     val kgLabel = stringResource(units.weightLabelRes)
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
+    Card(Modifier.fillMaxWidth(), shape = CardShape, colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(ex.displayName(), style = MaterialTheme.typography.titleMedium, color = palette.primary, modifier = Modifier.weight(1f))
@@ -376,7 +376,7 @@ private fun FinishedSessionScreen(s: Session, store: TrainingStore, onClose: () 
                 title = { Text(s.title, maxLines = 1) },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ult_back)) } },
                 actions = { IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.ult_train_delete_session)) } },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.surface, titleContentColor = palette.onSurface, navigationIconContentColor = palette.onSurface, actionIconContentColor = palette.onSurface),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.background, titleContentColor = palette.onSurface, navigationIconContentColor = palette.onSurface, actionIconContentColor = palette.onSurface),
             )
         },
     ) { inner ->
@@ -392,7 +392,7 @@ private fun FinishedSessionScreen(s: Session, store: TrainingStore, onClose: () 
                 }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.ult_train_save_as_routine)) }
             }
             itemsIndexed(s.exercises) { _, ex ->
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
+                Card(Modifier.fillMaxWidth(), shape = CardShape, colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(ex.displayName(), style = MaterialTheme.typography.titleMedium, color = palette.primary)
                         ex.sets.filter { it.done }.forEachIndexed { i, set ->

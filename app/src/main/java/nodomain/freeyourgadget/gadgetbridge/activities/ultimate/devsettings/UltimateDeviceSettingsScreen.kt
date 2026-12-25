@@ -16,6 +16,14 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.devsettings
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.groupShape
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.SectionLabelStyle
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.GroupGap
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.lazy.itemsIndexed
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
@@ -33,7 +41,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -50,6 +57,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -165,7 +173,7 @@ fun UltimateDeviceSettingsScreen(
                 start = 16.dp, end = 16.dp,
                 top = inner.calculateTopPadding(), bottom = 28.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(GroupGap),
         ) {
             if (current.nodes.isEmpty()) {
                 item { EmptyNotice() }
@@ -174,22 +182,28 @@ fun UltimateDeviceSettingsScreen(
             // subscribes this list to changes, so a row appears/disappears as its condition flips.
             @Suppress("UNUSED_VARIABLE") val tick = states.entries.sumOf { (it.value?.hashCode() ?: 0) }
             val prefsView = nodomain.freeyourgadget.gadgetbridge.util.Prefs(store.rawPrefs)
-            items(expandConditional(current.nodes, prefsView)) { node ->
-                PrefRow(
+            val rows = expandConditional(current.nodes, prefsView)
+            itemsIndexed(rows) { i, node ->
+                // A category title starts a new group.
+                val shape = groupShape(
+                    first = i == 0 || rows[i - 1] is PrefNode.Category,
+                    last = i == rows.lastIndex || rows[i + 1] is PrefNode.Category,
+                )
+                CompositionLocalProvider(LocalRowShape provides shape) { PrefRow(
                     node = node,
                     store = store,
                     states = states,
                     onOpenSubScreen = { title, children -> stack.add(Level(title, children)) },
                     onDelegate = onDelegate,
                     onAction = onAction,
-                )
+                ) }
             }
             if (stack.size == 1 && hasClassicFallback) {
                 item {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(10.dp))
                     SimpleRow(
                         title = stringResource(R.string.ult_classic_settings),
-                        summary = "Battery, developer, authentication and other settings not yet migrated",
+                        summary = stringResource(R.string.ult_classic_settings_sub),
                         iconRes = 0,
                         trailing = { Icon(Icons.Filled.OpenInNew, contentDescription = null, tint = palette.onSurfaceVariant) },
                         onClick = { onDelegate(null) },
@@ -592,17 +606,19 @@ private fun depEnabled(dependency: String?, states: SnapshotStateMap<String, Any
     return states[dependency] as? Boolean ?: store.getBoolean(dependency, false)
 }
 
+/** Corners of the row being drawn, given by its place in the group. */
+private val LocalRowShape = staticCompositionLocalOf<Shape> { CardShape }
+
 // ---- building-block composables --------------------------------------------
 
 @Composable
 private fun SectionHeader(title: String) {
     val palette = LocalUltimatePalette.current
     Text(
-        title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = palette.primary,
-        modifier = Modifier.padding(start = 6.dp, top = 10.dp, bottom = 2.dp),
+        title,
+        style = SectionLabelStyle,
+        color = palette.onSurfaceVariant,
+        modifier = Modifier.padding(start = 6.dp, top = 14.dp, bottom = 4.dp),
     )
 }
 
@@ -618,7 +634,7 @@ private fun SimpleRow(
     val palette = LocalUltimatePalette.current
     var mod = Modifier
         .fillMaxWidth()
-        .clip(RoundedCornerShape(16.dp))
+        .clip(LocalRowShape.current)
         .background(palette.surfaceContainer)
     if (onClick != null && enabled) mod = mod.clickable(onClick = onClick)
     Row(
@@ -665,7 +681,7 @@ private fun SliderRow(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(LocalRowShape.current)
             .background(palette.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -686,6 +702,7 @@ private fun SliderRow(
             onValueChangeFinished = { if (enabled) onChange(live.roundToInt()) },
             valueRange = min.toFloat()..safeMax.toFloat(),
             enabled = enabled,
+            colors = SliderDefaults.colors(inactiveTrackColor = palette.surfaceHighest),
         )
     }
 }
@@ -762,7 +779,7 @@ private fun EmptyNotice() {
     val palette = LocalUltimatePalette.current
     Column(Modifier.fillMaxWidth().padding(top = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            "There are no settings to show for this device.",
+            stringResource(R.string.ult_no_device_settings),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.onSurfaceVariant,
         )

@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.training
 
+import androidx.compose.ui.draw.clip
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -32,7 +34,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
@@ -171,7 +172,7 @@ fun TrainingHome() {
             }
         }
         if (active != null) {
-            Card(Modifier.fillMaxWidth().padding(16.dp).clickable { start(null) }, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = palette.primaryContainer)) {
+            Card(Modifier.fillMaxWidth().padding(16.dp).clip(CardShape).clickable { start(null) }, shape = CardShape, colors = CardDefaults.cardColors(containerColor = palette.primaryContainer)) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.ult_train_resume), style = MaterialTheme.typography.titleMedium, color = palette.onPrimaryContainer)
@@ -202,7 +203,7 @@ fun TrainingHome() {
                     }
                     if (routines.isEmpty()) item { Text(stringResource(R.string.ult_train_no_routines), color = palette.onSurfaceVariant) }
                     items(routines, key = { it.id }) { r ->
-                        Card(Modifier.fillMaxWidth().clickable { context.startActivity(TrainingRoutineActivity.intent(context, r.id)) }, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
+                        Card(Modifier.fillMaxWidth().clip(CardShape).clickable { context.startActivity(TrainingRoutineActivity.intent(context, r.id)) }, shape = CardShape, colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(r.name, style = MaterialTheme.typography.titleMedium, color = palette.onSurface)
@@ -216,7 +217,7 @@ fun TrainingHome() {
                 Pane.HISTORY -> {
                     if (history.isEmpty()) item { Text(stringResource(R.string.ult_train_no_history), color = palette.onSurfaceVariant) }
                     items(history, key = { it.id }) { s ->
-                        Card(Modifier.fillMaxWidth().clickable { context.startActivity(TrainingSessionActivity.intent(context, s.id)) }, shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
+                        Card(Modifier.fillMaxWidth().clip(CardShape).clickable { context.startActivity(TrainingSessionActivity.intent(context, s.id)) }, shape = CardShape, colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
                             Column(Modifier.padding(16.dp)) {
                                 Text(s.title, style = MaterialTheme.typography.titleMedium, color = palette.onSurface)
                                 Text(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(s.startMs)), style = MaterialTheme.typography.bodySmall, color = palette.onSurfaceVariant)

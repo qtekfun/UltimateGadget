@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.battery
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -32,7 +33,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
@@ -166,7 +166,7 @@ private fun BatteryScreen(
                     CircularProgressIndicator(color = palette.primary)
                 }
                 list.isEmpty() -> Box(
-                    Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(16.dp))
+                    Modifier.fillMaxWidth().height(240.dp).clip(CardShape)
                         .background(palette.surfaceContainer),
                     contentAlignment = Alignment.Center,
                 ) { Text(stringResource(R.string.ult_no_battery_data), color = palette.onSurfaceVariant) }
@@ -190,7 +190,7 @@ private fun BatteryScreen(
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
     val palette = LocalUltimatePalette.current
     Column(
-        modifier.clip(RoundedCornerShape(14.dp)).background(palette.surfaceContainer)
+        modifier.clip(CardShape).background(palette.surfaceContainer)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
@@ -203,7 +203,7 @@ private fun BatteryChartCard(samples: List<BatteryMetric.Sample>) {
     val palette = LocalUltimatePalette.current
     val fmt = remember { SimpleDateFormat("d MMM", Locale.getDefault()) }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.surfaceContainer).padding(16.dp),
+        Modifier.fillMaxWidth().clip(CardShape).background(palette.surfaceContainer).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(stringResource(R.string.ult_battery_level_pct), style = MaterialTheme.typography.labelLarge, color = palette.onSurfaceVariant)

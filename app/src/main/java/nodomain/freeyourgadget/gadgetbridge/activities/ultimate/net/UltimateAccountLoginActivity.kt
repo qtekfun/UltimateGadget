@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.net
 
+import nodomain.freeyourgadget.gadgetbridge.R
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -72,13 +73,7 @@ class UltimateAccountLoginActivity : AppCompatActivity() {
             setBackgroundColor(Color.BLACK)
         }
         val hint = TextView(this).apply {
-            text = if (provider == PROVIDER_XIAOMI) {
-                "Sign in to your Xiaomi (Mi Fitness) account. The key is captured automatically once " +
-                    "verification is complete."
-            } else {
-                "Sign in to your Amazfit/Zepp account. The key is captured automatically once " +
-                    "verification is complete."
-            }
+            setText(if (provider == PROVIDER_XIAOMI) R.string.ult_login_xiaomi_hint else R.string.ult_login_zepp_hint)
             setTextColor(Color.WHITE)
             setPadding(32, 32, 32, 32)
             gravity = Gravity.CENTER

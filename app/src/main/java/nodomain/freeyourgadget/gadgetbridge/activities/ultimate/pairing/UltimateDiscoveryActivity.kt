@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.pairing
 
+import androidx.compose.ui.draw.clip
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.app.Activity
@@ -764,7 +766,7 @@ private fun DiscoveryScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = palette.surface,
+                    containerColor = palette.background,
                     titleContentColor = palette.onSurface,
                     navigationIconContentColor = palette.onSurface,
                     actionIconContentColor = palette.onSurface,
@@ -849,8 +851,8 @@ private fun ScanStatusRow(scanning: Boolean, count: Int) {
 private fun DeviceCandidateCard(device: DiscoveredDevice, onClick: () -> Unit) {
     val palette = LocalUltimatePalette.current
     Card(
-        Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        Modifier.fillMaxWidth().clip(CardShape).clickable(onClick = onClick),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Row(
@@ -936,14 +938,14 @@ private fun EmptyState(scanning: Boolean) {
         )
         Spacer(Modifier.height(16.dp))
         Text(
-            if (scanning) "Searching for nearby devices…" else "No devices found",
+            stringResource(if (scanning) R.string.ult_disc_searching else R.string.ult_disc_none),
             style = MaterialTheme.typography.bodyLarge,
             color = palette.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Put the device in pairing mode and keep it close.",
+            stringResource(R.string.ult_disc_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -971,14 +973,14 @@ private fun PermissionPrompt(onRequestPermissions: () -> Unit) {
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            "Permiso necesario",
+            stringResource(R.string.ult_disc_perm_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             color = palette.onSurface,
         )
         Spacer(Modifier.height(12.dp))
         Text(
-            "We need Bluetooth permission (and location on older Android versions) to scan for devices.",
+            stringResource(R.string.ult_disc_perm_msg),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.onSurfaceVariant,
             textAlign = TextAlign.Center,

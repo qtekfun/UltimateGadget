@@ -16,6 +16,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.settings
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.groupRow
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.RowGroup
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import android.content.ClipData
@@ -36,7 +39,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -113,7 +115,7 @@ fun UltimateAboutScreen(onBack: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = palette.surface,
+                    containerColor = palette.background,
                     titleContentColor = palette.onSurface,
                     navigationIconContentColor = palette.onSurface,
                 ),
@@ -151,7 +153,7 @@ fun UltimateAboutScreen(onBack: () -> Unit) {
 
             Card(
                 Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = CardShape,
                 colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
             ) {
                 Text(
@@ -162,18 +164,12 @@ fun UltimateAboutScreen(onBack: () -> Unit) {
                 )
             }
 
-            Card(
-                Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
-            ) {
-                Column(Modifier.padding(vertical = 4.dp)) {
-                    AboutRow(Icons.Filled.Code, stringResource(R.string.ult_about_source), REPO_URL) { openUrl(REPO_URL) }
-                    AboutRow(Icons.Filled.Description, stringResource(R.string.ult_about_license), LICENSE_URL) { openUrl(LICENSE_URL) }
-                    AboutRow(Icons.Filled.Info, stringResource(R.string.ult_about_based), GADGETBRIDGE_URL) { openUrl(GADGETBRIDGE_URL) }
-                    AboutRow(Icons.Filled.Description, stringResource(R.string.ult_about_third), null) {
-                        context.startActivity(UltimateLicensesActivity.intent(context))
-                    }
+            RowGroup {
+                AboutRow(Icons.Filled.Code, stringResource(R.string.ult_about_source), REPO_URL) { openUrl(REPO_URL) }
+                AboutRow(Icons.Filled.Description, stringResource(R.string.ult_about_license), LICENSE_URL) { openUrl(LICENSE_URL) }
+                AboutRow(Icons.Filled.Info, stringResource(R.string.ult_about_based), GADGETBRIDGE_URL) { openUrl(GADGETBRIDGE_URL) }
+                AboutRow(Icons.Filled.Description, stringResource(R.string.ult_about_third), null) {
+                    context.startActivity(UltimateLicensesActivity.intent(context))
                 }
             }
         }
@@ -190,9 +186,9 @@ private fun AboutRow(
     val palette = LocalUltimatePalette.current
     Row(
         Modifier
-            .fillMaxWidth()
+            .groupRow()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {

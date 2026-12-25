@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.export
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -97,7 +98,7 @@ class UltimateWorkoutExportActivity : AppCompatActivity() {
             }
             lifecycleScope.launch {
                 val ok = withContext(Dispatchers.IO) { WorkoutExport.writeToUri(this@UltimateWorkoutExportActivity, file, uri) }
-                toast(if (ok) "Workout saved" else "Could not save the workout")
+                toast(getString(if (ok) R.string.ult_exp_saved else R.string.ult_exp_save_error))
                 if (ok) finish()
             }
         }
@@ -140,7 +141,7 @@ class UltimateWorkoutExportActivity : AppCompatActivity() {
                             if (file == null) {
                                 toast(getString(R.string.ult_export_no_data))
                             } else {
-                                WorkoutExport.shareFile(this@UltimateWorkoutExportActivity, file, format, "Compartir entreno")
+                                WorkoutExport.shareFile(this@UltimateWorkoutExportActivity, file, format, getString(R.string.ult_exp_share_title))
                                 finish()
                             }
                         }
@@ -214,13 +215,13 @@ private fun ExportSheet(
                     .background(palette.outlineVariant),
             )
 
-            Text(stringResource(R.string.ult_export_workout).uppercase(), style = SectionLabelStyle, color = palette.onSurfaceVariant)
+            Text(stringResource(R.string.ult_export_workout), style = SectionLabelStyle, color = palette.onSurfaceVariant)
             Text(title, style = MaterialTheme.typography.titleLarge, color = palette.onSurface)
             if (subtitle.isNotBlank()) {
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = palette.onSurfaceVariant)
             }
 
-            FormatRow(WorkoutExport.Format.GPX, "GPX", "Route and sensors", busy, onShare, onSave)
+            FormatRow(WorkoutExport.Format.GPX, "GPX", stringResource(R.string.ult_exp_gpx_hint), busy, onShare, onSave)
             FormatRow(WorkoutExport.Format.FIT, "FIT", "Garmin / Endurain", busy, onShare, onSave)
 
             if (busy) {
@@ -253,7 +254,7 @@ private fun FormatRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(CardShape)
             .background(palette.surfaceHigh)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -262,9 +263,9 @@ private fun FormatRow(
             Text(label, style = MaterialTheme.typography.titleMedium, color = palette.onSurface)
             Text(hint, style = MaterialTheme.typography.bodySmall, color = palette.onSurfaceVariant)
         }
-        ActionButton(Icons.Filled.Share, "Compartir $label", palette.primaryContainer, palette.onPrimaryContainer, busy) { onShare(format) }
+        ActionButton(Icons.Filled.Share, stringResource(R.string.ult_exp_share_fmt, label), palette.primaryContainer, palette.onPrimaryContainer, busy) { onShare(format) }
         Spacer(Modifier.width(10.dp))
-        ActionButton(Icons.Filled.SaveAlt, "Save $label", palette.secondaryContainer, palette.onSecondaryContainer, busy) { onSave(format) }
+        ActionButton(Icons.Filled.SaveAlt, stringResource(R.string.ult_exp_save_fmt, label), palette.secondaryContainer, palette.onSecondaryContainer, busy) { onSave(format) }
     }
 }
 

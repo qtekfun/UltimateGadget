@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.clock
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -40,7 +41,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -201,8 +201,8 @@ private fun AlarmCard(
 ) {
     val palette = LocalUltimatePalette.current
     androidx.compose.material3.Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth().clip(CardShape).clickable(onClick = onClick),
+        shape = CardShape,
         colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -385,7 +385,7 @@ private fun AlarmEditor(
 private fun EditorSection(title: String, content: @Composable () -> Unit) {
     val palette = LocalUltimatePalette.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, color = palette.onSurfaceVariant)
+        Text(title, style = MaterialTheme.typography.labelMedium, color = palette.onSurfaceVariant)
         content()
     }
 }

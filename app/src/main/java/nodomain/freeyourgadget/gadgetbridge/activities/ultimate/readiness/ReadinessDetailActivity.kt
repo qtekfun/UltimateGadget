@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.readiness
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.groupShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,7 +58,6 @@ import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.Sectio
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileGap
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.TileNote
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.scoreColors
-import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.ui.groupShape
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle

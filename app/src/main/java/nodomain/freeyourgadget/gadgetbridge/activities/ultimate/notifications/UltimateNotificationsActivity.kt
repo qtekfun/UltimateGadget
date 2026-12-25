@@ -16,6 +16,11 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.notifications
 
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.lazy.itemsIndexed
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.GroupGap
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.groupShape
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import android.content.Context
@@ -35,9 +40,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bedtime
@@ -160,7 +163,7 @@ private fun AppsScreen(onBack: () -> Unit, onOpenRules: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = palette.surface,
+                    containerColor = palette.background,
                     titleContentColor = palette.onSurface,
                     navigationIconContentColor = palette.onSurface,
                     actionIconContentColor = palette.onSurface,
@@ -221,10 +224,10 @@ private fun AppsScreen(onBack: () -> Unit, onOpenRules: () -> Unit) {
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         start = 16.dp, end = 16.dp, bottom = 24.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(GroupGap),
                 ) {
-                    items(filtered, key = { it.packageName }) { row ->
-                        AppListItem(row = row, revision = revision, onToggled = { revision++ })
+                    itemsIndexed(filtered, key = { _, it -> it.packageName }) { i, row ->
+                        AppListItem(row = row, shape = groupShape(i == 0, i == filtered.lastIndex), revision = revision, onToggled = { revision++ })
                     }
                 }
             }
@@ -233,7 +236,7 @@ private fun AppsScreen(onBack: () -> Unit, onOpenRules: () -> Unit) {
 }
 
 @Composable
-private fun AppListItem(row: AppRow, revision: Int, onToggled: () -> Unit) {
+private fun AppListItem(row: AppRow, shape: Shape, revision: Int, onToggled: () -> Unit) {
     val context = LocalContext.current
     val palette = LocalUltimatePalette.current
 
@@ -262,8 +265,8 @@ private fun AppListItem(row: AppRow, revision: Int, onToggled: () -> Unit) {
     }
 
     Card(
-        Modifier.fillMaxWidth().clickable { toggle() },
-        shape = RoundedCornerShape(16.dp),
+        Modifier.fillMaxWidth().clip(shape).clickable { toggle() },
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Row(
@@ -343,7 +346,7 @@ private fun RulesScreen(onBack: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = palette.surface,
+                    containerColor = palette.background,
                     titleContentColor = palette.onSurface,
                     navigationIconContentColor = palette.onSurface,
                 ),
@@ -362,7 +365,7 @@ private fun RulesScreen(onBack: () -> Unit) {
 
             Card(
                 Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = CardShape,
                 colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -411,7 +414,7 @@ private fun RulesScreen(onBack: () -> Unit) {
             }
 
             Text(
-                stringResource(R.string.ult_notif_days).uppercase(),
+                stringResource(R.string.ult_notif_days),
                 style = SectionLabelStyle,
                 color = palette.onSurfaceVariant,
             )
@@ -467,12 +470,12 @@ private fun TimeField(
     val palette = LocalUltimatePalette.current
     Card(
         modifier = modifier.clickable(enabled = enabled, onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceHigh),
     ) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Text(
-                label.uppercase(),
+                label,
                 style = SectionLabelStyle,
                 color = palette.onSurfaceVariant,
             )

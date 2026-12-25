@@ -16,6 +16,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.golf
 
+import androidx.compose.ui.draw.clip
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import android.app.Activity
@@ -31,7 +33,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
@@ -180,7 +181,7 @@ private fun CatalogScreen(
                     IconButton(onClick = { goBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = palette.surface,
+                    containerColor = palette.background,
                     titleContentColor = palette.onSurface,
                     navigationIconContentColor = palette.onSurface,
                 ),
@@ -270,7 +271,7 @@ private fun normalizeForSearch(s: String): String =
 @Composable
 private fun SearchHeader(text: String) {
     val palette = LocalUltimatePalette.current
-    Text(text.uppercase(), style = MaterialTheme.typography.labelMedium, color = palette.primary)
+    Text(text, style = MaterialTheme.typography.labelMedium, color = palette.primary)
 }
 
 @Composable
@@ -283,8 +284,8 @@ private fun NoResults() {
 private fun CatalogRow(title: String, subtitle: String?, onClick: () -> Unit) {
     val palette = LocalUltimatePalette.current
     Card(
-        Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        Modifier.fillMaxWidth().clip(CardShape).clickable(onClick = onClick),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Column(Modifier.fillMaxWidth().padding(14.dp)) {

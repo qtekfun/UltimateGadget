@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.training
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -32,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -114,7 +114,7 @@ private fun RoutineEditor(routineId: String?, onClose: () -> Unit) {
                         onClose()
                     }) { Text(stringResource(R.string.ult_train_save)) }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.surface, titleContentColor = palette.onSurface, navigationIconContentColor = palette.onSurface, actionIconContentColor = palette.onSurface),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.background, titleContentColor = palette.onSurface, navigationIconContentColor = palette.onSurface, actionIconContentColor = palette.onSurface),
             )
         },
     ) { inner ->
@@ -128,7 +128,7 @@ private fun RoutineEditor(routineId: String?, onClose: () -> Unit) {
             itemsIndexed(routine.exercises) { i, re ->
                 val ex = catalog.find(re.exerciseId)
                 val measure = ex?.measure ?: Measure.REPS_WEIGHT
-                Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
+                Card(Modifier.fillMaxWidth(), shape = CardShape, colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer)) {
                     Column(Modifier.padding(12.dp)) {
                         var menu by remember { mutableStateOf(false) }
                         Row(verticalAlignment = Alignment.CenterVertically) {

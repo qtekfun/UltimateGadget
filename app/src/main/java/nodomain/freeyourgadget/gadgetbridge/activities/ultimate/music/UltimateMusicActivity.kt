@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.music
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -39,7 +40,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -329,7 +329,7 @@ private fun MusicScreen(device: GBDevice, onBack: () -> Unit) {
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = palette.surface,
+                    containerColor = palette.background,
                     titleContentColor = palette.onSurface,
                     navigationIconContentColor = palette.onSurface,
                     actionIconContentColor = palette.onSurface,
@@ -521,7 +521,7 @@ private fun TracksTab(
             Text(stringResource(R.string.ult_add_music_btn))
         }
 
-        Text(stringResource(R.string.ult_on_watch).uppercase(), style = SectionLabelStyle, color = palette.onSurfaceVariant)
+        Text(stringResource(R.string.ult_on_watch), style = SectionLabelStyle, color = palette.onSurfaceVariant)
 
         when {
             loading && tracks.isEmpty() -> {
@@ -583,7 +583,7 @@ private fun PlaylistsTab(
         val countLabel = stringResource(R.string.ult_playlist_count, playlists.size, maxPlaylistCount)
         Text(countLabel, style = MaterialTheme.typography.bodySmall, color = palette.onSurfaceVariant)
 
-        Text(stringResource(R.string.ult_on_watch).uppercase(), style = SectionLabelStyle, color = palette.onSurfaceVariant)
+        Text(stringResource(R.string.ult_on_watch), style = SectionLabelStyle, color = palette.onSurfaceVariant)
 
         when {
             loading && playlists.isEmpty() -> {
@@ -621,7 +621,7 @@ private fun StorageCard(deviceInfo: String?, trackCount: Int, maxMusicCount: Int
     val palette = LocalUltimatePalette.current
     Card(
         Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Row(
@@ -668,7 +668,7 @@ private fun TrackCard(
     val palette = LocalUltimatePalette.current
     Card(
         Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Row(
@@ -729,7 +729,7 @@ private fun PlaylistCard(
     val palette = LocalUltimatePalette.current
     Card(
         Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = palette.surfaceContainer),
     ) {
         Row(

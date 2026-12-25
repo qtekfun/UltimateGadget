@@ -63,8 +63,8 @@ val MetricValueStyle = TextStyle(
     fontSize = 34.sp, letterSpacing = (-0.5).sp,
 )
 
-/** Small uppercase section / card header. */
+/** Section header above a group of rows. */
 val SectionLabelStyle = TextStyle(
     fontFamily = BodyFamily, fontWeight = FontWeight.SemiBold,
-    fontSize = 11.sp, letterSpacing = 1.2.sp,
+    fontSize = 14.sp,
 )

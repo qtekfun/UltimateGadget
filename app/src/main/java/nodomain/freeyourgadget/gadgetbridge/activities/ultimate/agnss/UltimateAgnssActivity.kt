@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.agnss
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -30,7 +31,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -140,7 +140,7 @@ class UltimateAgnssActivity : AppCompatActivity() {
 
                 // Status card
                 Box(
-                    Modifier.fillMaxWidth().background(palette.surfaceContainer, RoundedCornerShape(16.dp)).padding(16.dp),
+                    Modifier.fillMaxWidth().background(palette.surfaceContainer, CardShape).padding(16.dp),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (s != null && s.hasData) {
@@ -165,7 +165,7 @@ class UltimateAgnssActivity : AppCompatActivity() {
                 }
 
                 Box(
-                    Modifier.fillMaxWidth().background(palette.primary, RoundedCornerShape(16.dp))
+                    Modifier.fillMaxWidth().background(palette.primary, CardShape)
                         .clickable(enabled = !busy) { refresh() }.padding(vertical = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -190,7 +190,7 @@ class UltimateAgnssActivity : AppCompatActivity() {
     @Composable
     private fun ToggleRow(label: String, checked: Boolean, palette: nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.UltimatePalette, onChange: (Boolean) -> Unit) {
         Row(
-            Modifier.fillMaxWidth().background(palette.surfaceContainer, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().background(palette.surfaceContainer, CardShape).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {

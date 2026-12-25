@@ -52,7 +52,7 @@ class DevicesTabUiTest {
         show(device("Alpha", "Connecting", connected = true), device("Beta", "Disconnected"))
         rule.onAllNodesWithText("Alpha").assertCountEquals(1)
         rule.onNodeWithText("Connecting").assertExists()
-        rule.onNodeWithText("OTHER DEVICES").assertExists()
+        rule.onNodeWithText("Other devices").assertExists()
         rule.onNodeWithText("Alpha").performClick()
         rule.onNodeWithText("Beta").performClick()
         assertEquals(listOf("Alpha", "Beta"), opened)
@@ -60,7 +60,7 @@ class DevicesTabUiTest {
 
     @Test fun withoutAConnectedWatchAllAreListed() {
         show(device("Alpha", "Disconnected"), device("Beta", "Disconnected"))
-        rule.onNodeWithText("YOUR DEVICES").assertExists()
+        rule.onNodeWithText("Your devices").assertExists()
         rule.onNodeWithText("Alpha").assertExists()
         rule.onNodeWithText("Beta").assertExists()
     }

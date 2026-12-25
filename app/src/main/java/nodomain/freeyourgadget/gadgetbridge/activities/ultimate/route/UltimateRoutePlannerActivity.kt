@@ -16,6 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.route
 
+import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.CardShape
 import nodomain.freeyourgadget.gadgetbridge.R
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
@@ -37,7 +38,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
@@ -155,7 +155,7 @@ class UltimateRoutePlannerActivity : AppCompatActivity() {
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Box(
-                            Modifier.background(palette.surfaceContainer, RoundedCornerShape(14.dp))
+                            Modifier.background(palette.surfaceContainer, CardShape)
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                         ) {
                             Text(
@@ -289,7 +289,7 @@ private fun PillButton(
 ) {
     Box(
         modifier
-            .background(if (enabled) bg else bg.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+            .background(if (enabled) bg else bg.copy(alpha = 0.4f), CardShape)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
