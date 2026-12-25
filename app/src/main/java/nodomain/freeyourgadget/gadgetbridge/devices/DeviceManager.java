@@ -147,12 +147,18 @@ public class DeviceManager {
 
     private void updateSelectedDevice(GBDevice dev) {
         selectedDevices.clear();
+        // UltimateGadget: the notification also covers devices that have a link but are still
+        // authenticating or initializing, so it agrees with the state shown in the app.
+        final List<GBDevice> linkedDevices = new ArrayList<>();
         for(GBDevice device : deviceList){
             if(device.isInitialized()){
                 selectedDevices.add(device);
             }
+            if (device.isConnected()) {
+                linkedDevices.add(device);
+            }
         }
-        GB.updateNotification(selectedDevices, context);
+        GB.updateNotification(linkedDevices, context);
     }
 
     private void refreshPairedDevices() {

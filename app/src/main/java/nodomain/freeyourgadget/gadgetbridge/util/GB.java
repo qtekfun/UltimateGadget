@@ -226,9 +226,9 @@ public class GB {
             boolean connected = device.isInitialized();
 
             // UltimateGadget: the ongoing notification shows today's steps (watch name as title),
-            // falling back to the connection state when steps aren't available, and carries no
-            // action buttons (connect/sync/disconnect) by request.
-            String steps = buildStepsString(context, device);
+            // falling back to the connection state when steps aren't available or the device is
+            // still initializing. It carries no action buttons (connect/sync/disconnect) by request.
+            String steps = connected ? buildStepsString(context, device) : null;
             String text = (steps != null) ? steps : device.getStateString(context);
             text += buildDeviceBatteryString(context, device);
 
