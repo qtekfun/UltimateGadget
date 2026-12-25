@@ -6,6 +6,7 @@
 
 * **Music control from the watch**: the play/pause/next/previous buttons now work even without notification access or with no active player session (the media key is sent to the system), and the app shows a notice asking for notification access when it is missing
 * Workouts: the unfinished **Workouts tab is hidden** for now; your data and backups are untouched
+* The **ongoing notification** no longer says that no device is connected while a watch already has a link but is still authenticating or initializing; it shows the watch and its connection state
 
 #### 0.115.35
 
