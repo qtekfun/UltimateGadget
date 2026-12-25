@@ -2,6 +2,12 @@
 
 <!-- For contributors: do not modify this file - the project maintainers will update it as needed -->
 
+#### 0.115.37
+
+* **New home screen**: your metrics are now a mosaic of tiles, with a fixed colour for each kind of data (activity, heart, sleep) in the light and dark themes. Pulse, SpO₂, sleep and stress each have their own tile. Your card order and hidden cards are kept
+* Home: a metric the watch has not reported now says there is no data instead of showing a zero
+* Home: with a large system font, side-by-side tiles stack so their text is not cut off
+
 #### 0.115.36
 
 * **Music control from the watch**: the play/pause/next/previous buttons now work even without notification access or with no active player session (the media key is sent to the system), and the app shows a notice asking for notification access when it is missing
