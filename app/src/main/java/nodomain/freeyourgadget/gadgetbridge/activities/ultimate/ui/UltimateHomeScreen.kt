@@ -17,10 +17,10 @@
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,14 +29,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Watch
@@ -54,16 +55,16 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,15 +89,16 @@ fun UltimateHomeScreen(
     onPerformance: () -> Unit = {},
     onSettings: () -> Unit = {},
     onQuit: () -> Unit = {},
-    loadHeroStats: suspend (String) -> HeroStats? = { null },
 ) {
     val palette = LocalUltimatePalette.current
-    val connected = devices.firstOrNull { it.connected }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    val shown = if (searching && query.isNotBlank()) {
+    val filtering = searching && query.isNotBlank()
+    // The watch in use gets the big card; the list only holds the others, so nothing shows twice.
+    val connected = if (filtering) null else devices.firstOrNull { it.connected }
+    val shown = if (filtering) {
         devices.filter { it.name.contains(query.trim(), ignoreCase = true) || it.typeName.contains(query.trim(), ignoreCase = true) }
-    } else devices
+    } else devices.filter { it !== connected }
 
     Scaffold(
         containerColor = palette.background,
@@ -166,20 +168,23 @@ fun UltimateHomeScreen(
                 .fillMaxSize()
                 .background(palette.background),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = inner.calculateTopPadding(), bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             if (connected != null) {
-                item {
-                    val stats by produceState<HeroStats?>(null, connected.address, connected.busy) {
-                        value = loadHeroStats(connected.address)
+                item(key = "connected") { DeviceHeader(connected, onClick = { onOpenDevice(connected) }) }
+            }
+            if (filtering && shown.isEmpty()) {
+                item(key = "none") { Text(stringResource(R.string.ult_no_results), color = palette.onSurfaceVariant) }
+            }
+            if (shown.isNotEmpty()) {
+                item(key = "header") {
+                    Box(Modifier.padding(top = 6.dp, bottom = 2.dp)) {
+                        SectionHeader(stringResource(if (connected != null) R.string.ult_other_devices else R.string.ult_your_devices))
                     }
-                    HeroCard(connected, stats, onClick = { onOpenDevice(connected) })
                 }
             }
-            item { SectionHeader(stringResource(R.string.ult_your_devices)) }
-            if (shown.isEmpty()) item { Text(stringResource(R.string.ult_no_results), color = palette.onSurfaceVariant) }
-            items(shown, key = { it.address }) { d ->
-                DeviceCard(d, onClick = { onOpenDevice(d) })
+            itemsIndexed(shown, key = { _, d -> d.address }) { i, d ->
+                DeviceCard(d, groupShape(first = i == 0, last = i == shown.lastIndex), onClick = { onOpenDevice(d) })
             }
         }
     }
@@ -230,188 +235,30 @@ fun SectionHeader(text: String) {
     )
 }
 
-fun accentColors(seed: Int): Pair<Color, Color> {
-    val palettes = listOf(
-        Color(0xFF54627C) to Color(0xFF12161F),   // blue-grey
-        Color(0xFF6B5A49) to Color(0xFF2A2420),   // warm
-        Color(0xFF3F5E57) to Color(0xFF16231F),   // teal
-        Color(0xFF5D4A6B) to Color(0xFF1F1828),   // violet
-    )
-    val idx = ((seed % palettes.size) + palettes.size) % palettes.size
-    return palettes[idx]
-}
-
 @Composable
-fun HeroCard(d: DeviceCardUi, stats: HeroStats?, onClick: () -> Unit) {
-    val (c1, c2) = accentColors(d.accentSeed)
-    // The hero is a self-contained dark accent card in BOTH light and dark app themes: the accent
-    // gradient is dark and the overlay below is a fixed dark scrim (never the theme background), so
-    // white / translucent-white text keeps its contrast in light mode too. Tinting the "CONNECTED"
-    // label with a fixed light teal keeps the accent flavour while staying readable on the dark card.
-    val onHero = Color.White
-    val onHeroMuted = Color.White.copy(alpha = 0.72f)
-    val heroAccent = Color(0xFF7DD3C0)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(Brush.linearGradient(listOf(c1, c2)))
-            .clickable(onClick = onClick),
-    ) {
-        Box(
-            Modifier
-                .matchParentSize()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))),
-        )
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+fun DeviceCard(d: DeviceCardUi, shape: Shape, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(onClick = onClick, shape = shape, color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(Color.White.copy(alpha = 0.12f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    // Tinted white so it reads on the hero's dark gradient (theme-independent here).
-                    DeviceIcon(d.category, tint = onHero, size = 30.dp)
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        (if (d.busy) stringResource(R.string.ult_state_syncing) else stringResource(R.string.ult_state_connected)).uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = heroAccent,
-                    )
-                    Text(
-                        d.name,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = onHero,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        d.model ?: d.typeName,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = onHeroMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                HeroMetric(
-                    value = stats?.steps?.let { formatThousands(it) } ?: "--",
-                    label = stats?.stepsGoal?.let { stringResource(R.string.ult_steps_with_goal, formatThousands(it)) }
-                        ?: stringResource(R.string.ult_metric_steps),
-                    accent = onHero,
-                    muted = onHeroMuted,
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).background(scheme.secondaryContainer),
+                contentAlignment = Alignment.Center,
+            ) { DeviceIcon(d.category, tint = scheme.onSecondaryContainer) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(
+                    d.name, style = MaterialTheme.typography.titleMedium, color = scheme.onSurface,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
-                // Only devices with a heart-rate sensor show the ppm metric; a basic G-SHOCK has none.
-                if (d.supportsHeartRate) {
-                    HeroMetric(
-                        value = stats?.heartRate?.toString() ?: "--",
-                        label = stringResource(R.string.ult_metric_ppm),
-                        accent = onHero,
-                        muted = onHeroMuted,
-                    )
-                }
-                // Hide battery entirely when the watch reports none (e.g. Casio, which GB does not read).
-                if (d.batteryLevel in 0..100) {
-                    HeroMetric(
-                        value = "${d.batteryLevel}%",
-                        label = stringResource(R.string.ult_metric_battery),
-                        accent = onHero,
-                        muted = onHeroMuted,
-                    )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    StatusChip(d.stateLabel, d.connected, d.connecting)
+                    if (d.batteryLevel in 0..100) BatteryPill(d.batteryLevel)
                 }
             }
-        }
-    }
-}
-
-/** One metric on the hero card: a large value over a small caption. */
-@Composable
-private fun HeroMetric(value: String, label: String, accent: Color, muted: Color) {
-    Column(
-        Modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.10f))
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            value,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = accent,
-            maxLines = 1,
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = muted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-/** 12345 -> "12.345" (thousands separator) without locale-sensitive currency formatting. */
-private fun formatThousands(n: Int): String {
-    val s = kotlin.math.abs(n).toString()
-    val sb = StringBuilder()
-    for ((i, ch) in s.withIndex()) {
-        if (i > 0 && (s.length - i) % 3 == 0) sb.append('.')
-        sb.append(ch)
-    }
-    return (if (n < 0) "-" else "") + sb
-}
-
-@Composable
-fun DeviceCard(d: DeviceCardUi, onClick: () -> Unit) {
-    val palette = LocalUltimatePalette.current
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(palette.surfaceContainer)
-            .clickable(onClick = onClick)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Box(
-            Modifier
-                .size(46.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(palette.surfaceHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            DeviceIcon(d.category, tint = palette.primary)
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(
-                d.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatusChip(d.stateLabel, d.connected, d.connecting)
-                if (d.batteryLevel in 0..100) BatteryPill(d.batteryLevel)
-            }
+            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = scheme.onSurfaceVariant)
         }
     }
 }
@@ -478,14 +325,14 @@ fun BatteryPill(level: Int) {
         Modifier
             .clip(RoundedCornerShape(999.dp))
             .background(palette.surfaceHigh)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Icon(Icons.Filled.BatteryFull, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        Icon(Icons.Filled.BatteryFull, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
         Text(
             "$level%",
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = palette.onSurface,
         )
@@ -519,9 +366,9 @@ private fun EmptyState(modifier: Modifier = Modifier) {
 @Composable
 private fun HomePreview() {
     val sample = listOf(
-        DeviceCardUi("A", "HUAWEI WATCH GT Runner 2", "Huawei", "Connected", true, false, 82, "GT Runner 2", R.drawable.ic_device_default, 0, category = DeviceIconCategory.WATCH_ROUND),
-        DeviceCardUi("B", "HUAWEI Band 9", "Huawei", "Desconectado", false, false, -1, "Band 9", R.drawable.ic_device_default, 1, category = DeviceIconCategory.BAND),
-        DeviceCardUi("C", "HUAWEI FreeBuds 6", "Huawei", "Desconectado", false, false, 40, "FreeBuds 6", R.drawable.ic_device_default, 2, category = DeviceIconCategory.EARBUDS),
+        DeviceCardUi("A", "HUAWEI WATCH GT Runner 2", "Huawei", "Connected", true, false, 82, "GT Runner 2", R.drawable.ic_device_default, category = DeviceIconCategory.WATCH_ROUND),
+        DeviceCardUi("B", "HUAWEI Band 9", "Huawei", "Desconectado", false, false, -1, "Band 9", R.drawable.ic_device_default, category = DeviceIconCategory.BAND),
+        DeviceCardUi("C", "HUAWEI FreeBuds 6", "Huawei", "Desconectado", false, false, 40, "FreeBuds 6", R.drawable.ic_device_default, category = DeviceIconCategory.EARBUDS),
     )
     UltimateTheme {
         UltimateHomeScreen(sample, onOpenDevice = {}, onAddDevice = {})

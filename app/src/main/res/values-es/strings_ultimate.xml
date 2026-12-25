@@ -63,6 +63,7 @@
     <!-- Pantalla de inicio -->
     <string name="ult_search">Buscar</string>
     <string name="ult_add_device">Añadir dispositivo</string>
+    <string name="ult_other_devices">Otros dispositivos</string>
     <string name="ult_your_devices">Tus dispositivos</string>
     <string name="ult_more">Más</string>
     <string name="ult_menu_sort_cards">Ordenar tarjetas</string>
@@ -75,12 +76,8 @@
     <string name="ult_menu_exit">Salir (detener la app)</string>
     <string name="ult_tab_home">Inicio</string>
     <string name="ult_tab_devices">Dispositivos</string>
-    <string name="ult_state_connected">Conectado</string>
     <string name="ult_state_syncing">Sincronizando</string>
-    <string name="ult_metric_ppm">ppm</string>
-    <string name="ult_metric_battery">batería</string>
     <string name="ult_metric_steps">pasos</string>
-    <string name="ult_steps_with_goal">pasos · %s</string>
     <string name="ult_no_devices">Aún no hay dispositivos</string>
     <string name="ult_no_devices_sub">Añade tu primer reloj o pulsera para empezar.</string>
 
