@@ -113,7 +113,7 @@ class UltimateDeviceActivity : AppCompatActivity() {
         val connecting = !device.isConnected && !device.isInitialized && device.state != GBDevice.State.NOT_CONNECTED
         if (device.isConnected || device.isInitialized) {
             options += DeviceOptionUi("disconnect", getString(R.string.ult_disconnect), getString(R.string.ult_disconnect_sub), section = sConn)
-            options += DeviceOptionUi("sync", getString(R.string.ult_sync), getString(R.string.ult_sync_sub), section = sConn)
+            options += DeviceOptionUi("sync", getString(R.string.ult_sync), getString(R.string.ult_sync_sub), enabled = device.isInitialized, section = sConn)
         } else if (connecting) {
             options += DeviceOptionUi("disconnect", getString(R.string.ult_cancel_connection), getString(R.string.ult_cancel_connection_sub), section = sConn)
         } else {
@@ -180,7 +180,7 @@ class UltimateDeviceActivity : AppCompatActivity() {
 
         // --- Device: actions on the pairing ---
         val sDev = getString(R.string.ult_section_device)
-        options += DeviceOptionUi("find", getString(R.string.ult_find_device), getString(R.string.ult_find_device_sub), section = sDev)
+        options += DeviceOptionUi("find", getString(R.string.ult_find_short), getString(R.string.ult_find_device_sub), enabled = device.isInitialized, section = sDev)
         // Power off: only if the device supports it and is initialized (you must be connected
         // to send the command). The gating is generic: it covers the Colmi/Yawell rings and any
         // other device whose coordinator declares supportsPowerOff.

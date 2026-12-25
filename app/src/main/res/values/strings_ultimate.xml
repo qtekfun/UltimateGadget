@@ -42,6 +42,7 @@
     <string name="ult_agnss">Update GPS (A-GNSS)</string>
     <string name="ult_agnss_sub">Satellite data for a faster fix</string>
     <string name="ult_agps_sub">Install satellite data for a faster fix</string>
+    <string name="ult_find_short">Find</string>
     <string name="ult_find_device">Find device</string>
     <string name="ult_find_device_sub">Ring the device</string>
     <string name="ult_power_off">Power off</string>
