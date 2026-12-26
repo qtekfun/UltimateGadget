@@ -293,7 +293,7 @@
             android:parentActivityName=".activities.devicesettings.DeviceSettingsActivity" />
         <activity
             android:name=".activities.ultimate.UltimateHomeActivity"
-            android:label="@string/app_name"
+            android:label="@string/launcher_name"
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/SplashTheme">

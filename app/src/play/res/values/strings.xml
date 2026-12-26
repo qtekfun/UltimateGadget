@@ -7,4 +7,5 @@
     <string translatable="false" name="about_activity_title">@string/about_activity_title_generic</string>
     <string translatable="false" name="about_description">@string/about_description_generic</string>
     <string translatable="false" name="gadgetbridge_running">@string/gadgetbridge_running_generic</string>
+    <string name="launcher_name" translatable="false">Watch Play</string>
 </resources>

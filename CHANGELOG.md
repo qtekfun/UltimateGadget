@@ -2,6 +2,10 @@
 
 <!-- For contributors: do not modify this file - the project maintainers will update it as needed -->
 
+#### 0.115.42
+
+* **Shorter name on the home screen**: The icon on the home screen now says Watch. The app keeps its full name, UltimateGadget, in the system settings and inside the app. The Play variant says Watch Play
+
 #### 0.115.41
 
 * **Settings and the remaining screens redesigned**: settings, watch settings, notifications, contacts and about are now grouped lists, and alarms, reminders, timers, music, watchfaces, maps, golf and the rest share the same cards, titles and top bar
