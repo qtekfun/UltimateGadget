@@ -6,4 +6,5 @@
     <string translatable="false" name="about_activity_title">@string/about_activity_title_main_nopebble</string>
     <string translatable="false" name="about_description">@string/about_description_main_nopebble</string>
     <string translatable="false" name="gadgetbridge_running">@string/gadgetbridge_running_main_nopebble</string>
+    <string name="launcher_name" translatable="false">@string/app_name</string>
 </resources>

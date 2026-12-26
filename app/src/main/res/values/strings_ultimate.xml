@@ -1006,4 +1006,6 @@
     <string name="ult_disc_perm_title">Permission needed</string>
     <string name="ult_disc_perm_msg">We need Bluetooth permission (and location on older Android versions) to scan for devices.</string>
     <string name="ult_add_device_label">Add device</string>
+    <!-- The name under the icon on the home screen. Everywhere else the app keeps its full name, app_name. -->
+    <string name="launcher_name" translatable="false">Watch</string>
 </resources>
