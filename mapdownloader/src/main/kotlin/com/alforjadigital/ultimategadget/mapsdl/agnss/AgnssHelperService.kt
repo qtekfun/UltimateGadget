@@ -14,7 +14,7 @@
 
     You should have received a copy of the GNU Affero General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
-package com.qtekfun.ultimategadget.mapsdl.agnss
+package com.alforjadigital.ultimategadget.mapsdl.agnss
 
 import android.app.Service
 import android.content.Intent
@@ -39,7 +39,7 @@ import android.os.RemoteException
 class AgnssHelperService : Service() {
 
     companion object {
-        const val ACTION = "com.qtekfun.ultimategadget.agnss.HELPER"
+        const val ACTION = "com.alforjadigital.ultimategadget.agnss.HELPER"
         const val MSG_GENERATE = 1
         const val MSG_RESULT = 2
         const val KEY_WIFI_ONLY = "wifiOnly"

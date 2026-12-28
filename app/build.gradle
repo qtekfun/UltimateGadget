@@ -133,7 +133,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.qtekfun.ultimategadget"
+        applicationId "com.alforjadigital.ultimategadget"
 
         // Note: update toolchain.languageVersion when changing targetSdk
         //noinspection OldTargetApi
@@ -426,7 +426,7 @@ dependencies {
     // Shared map engine (MapLibre+PMTiles) from the ultimate-mapcore submodule, wired as a Gradle
     // composite build in settings.gradle.kts. Replaces the former in-source `...gadgetbridge.mapcore`
     // package. mapcore api-exposes MapLibre, so it comes in transitively too.
-    implementation 'com.qtekfun:mapcore:0.1.0'
+    implementation 'com.alforjadigital:mapcore:0.1.0'
 
     // Network/download logic (maps, golf courses, A-GNSS, Huami token) only for the `play` flavor.
     playImplementation project(':mapsdl-core')

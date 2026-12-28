@@ -1,4 +1,4 @@
-package com.qtekfun.ultimategadget.mapsdl
+package com.alforjadigital.ultimategadget.mapsdl
 
 import org.json.JSONArray
 import org.json.JSONObject

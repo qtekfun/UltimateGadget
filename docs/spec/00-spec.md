@@ -1,6 +1,6 @@
 # UltimateGadget — Initial specification
 
-Fork of Gadgetbridge (com.qtekfun.ultimategadget), the seventh app in the Ultimate family. Goal: Gadgetbridge with a much more polished interface and a working golf mode on Huawei watches (downloading course maps, GPS distances to the green, syncing rounds), without depending on Huawei Health or HMS on the phone.
+Fork of Gadgetbridge (com.alforjadigital.ultimategadget), the seventh app in the Ultimate family. Goal: Gadgetbridge with a much more polished interface and a working golf mode on Huawei watches (downloading course maps, GPS distances to the green, syncing rounds), without depending on Huawei Health or HMS on the phone.
 
 ## 1. Decisions from the interview
 
@@ -67,7 +67,7 @@ decision:
 ### `play` variant (all-in-one)
 
 Agreed decision, deliberately **outside the rule** "zero network in the main app": the `play` flavor
-(`com.qtekfun.ultimategadget.play`, installs alongside `mainline`) carries the `INTERNET` permission and does in
+(`com.alforjadigital.ultimategadget.play`, installs alongside `mainline`) carries the `INTERNET` permission and does in
 the app itself what the companion does: downloading base maps from the catalog, Huawei golf courses
 (sent directly to the watch), A-GNSS and the Amazfit/Zepp Bluetooth key. It is not a store build.
 

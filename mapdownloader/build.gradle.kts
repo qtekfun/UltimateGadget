@@ -12,11 +12,11 @@ kotlin {
 }
 
 android {
-    namespace = "com.qtekfun.ultimategadget.mapsdl"
+    namespace = "com.alforjadigital.ultimategadget.mapsdl"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.qtekfun.ultimategadget.mapsdl"
+        applicationId = "com.alforjadigital.ultimategadget.mapsdl"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

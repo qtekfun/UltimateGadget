@@ -70,10 +70,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.qtekfun.mapcore.LatLon
-import com.qtekfun.mapcore.MapTheme
-import com.qtekfun.mapcore.UltimateMapEngine
-import com.qtekfun.mapcore.UltimateMapView
+import com.alforjadigital.mapcore.LatLon
+import com.alforjadigital.mapcore.MapTheme
+import com.alforjadigital.mapcore.UltimateMapEngine
+import com.alforjadigital.mapcore.UltimateMapView
 import nodomain.freeyourgadget.gadgetbridge.R
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.DashboardCard
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.SectionLabel

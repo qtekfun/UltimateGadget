@@ -1,4 +1,4 @@
-package com.qtekfun.ultimategadget.mapsdl
+package com.alforjadigital.ultimategadget.mapsdl
 
 import android.content.Context
 import android.net.Uri

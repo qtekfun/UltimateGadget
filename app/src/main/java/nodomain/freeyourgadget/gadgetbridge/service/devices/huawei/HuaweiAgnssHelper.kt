@@ -35,7 +35,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * UltimateGadget A-GNSS bridge. Gadgetbridge has no internet, so the map companion
- * (com.qtekfun.ultimategadget.mapsdl) downloads public broadcast ephemeris and returns the ready
+ * (com.alforjadigital.ultimategadget.mapsdl) downloads public broadcast ephemeris and returns the ready
  * RTCM 3.3 bytes over a signature-protected bound service. We cache those bytes and assemble the
  * ephemeris.zip the watch pulls (via HuaweiEphemerisManager), re-stamping its "time" so it passes
  * the freshness check whenever the watch asks.
@@ -45,8 +45,8 @@ import java.util.zip.ZipOutputStream
 object HuaweiAgnssHelper {
     private val LOG = LoggerFactory.getLogger(HuaweiAgnssHelper::class.java)
 
-    const val COMPANION_PKG = "com.qtekfun.ultimategadget.mapsdl"
-    private const val HELPER_ACTION = "com.qtekfun.ultimategadget.agnss.HELPER"
+    const val COMPANION_PKG = "com.alforjadigital.ultimategadget.mapsdl"
+    private const val HELPER_ACTION = "com.alforjadigital.ultimategadget.agnss.HELPER"
 
     // Must match AgnssHelperService in the companion.
     private const val MSG_GENERATE = 1

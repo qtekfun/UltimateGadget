@@ -1,4 +1,4 @@
-package com.qtekfun.ultimategadget.mapsdl
+package com.alforjadigital.ultimategadget.mapsdl
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

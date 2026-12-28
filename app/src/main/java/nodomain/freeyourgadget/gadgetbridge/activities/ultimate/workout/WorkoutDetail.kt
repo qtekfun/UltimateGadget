@@ -16,7 +16,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
 package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.workout
 
-import com.qtekfun.mapcore.LatLon
+import com.alforjadigital.mapcore.LatLon
 import java.util.Locale
 
 /** One labelled, already formatted value ("Avg heart rate" / "121 bpm"). */

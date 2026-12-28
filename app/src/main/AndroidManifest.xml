@@ -63,7 +63,7 @@
     <uses-permission android:name="nodomain.freeyourgadget.internethelper.INTERNET"/>
 
     <!-- A-GNSS: bind the map companion's helper service (same signing key). -->
-    <uses-permission android:name="com.qtekfun.ultimategadget.permission.AGNSS"/>
+    <uses-permission android:name="com.alforjadigital.ultimategadget.permission.AGNSS"/>
 
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
@@ -1462,7 +1462,7 @@
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
         <!-- A-GNSS: bind the UltimateGadget map companion's internet-less-bridge helper service. -->
-        <package android:name="com.qtekfun.ultimategadget.mapsdl" />
+        <package android:name="com.alforjadigital.ultimategadget.mapsdl" />
 
         <!--
              This is required such that the app can query and resolve packages that have written

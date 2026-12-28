@@ -15,6 +15,6 @@ paths = [
 [[allowlists]]
 description = "Invented values of a test, and the public constant of the vendor protocol"
 paths = [
-  '''^mapsdl-core/src/test/kotlin/com/qtekfun/ultimategadget/mapsdl/XiaomiAuthKeyPickTest\.kt$''',
-  '''^mapdownloader/src/main/kotlin/com/qtekfun/ultimategadget/mapsdl/HuamiToken\.kt$''',
+  '''^mapsdl-core/src/test/kotlin/com/alforjadigital/ultimategadget/mapsdl/XiaomiAuthKeyPickTest\.kt$''',
+  '''^mapdownloader/src/main/kotlin/com/alforjadigital/ultimategadget/mapsdl/HuamiToken\.kt$''',
 ]

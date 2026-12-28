@@ -25,7 +25,7 @@ accessed, and its app, code, keys or data were neither instrumented nor redistri
 
 ## 2. Environment and method
 
-- Fork at `com.qtekfun.ultimategadget`, compiles and passes CI. Golf probe and debug logs only in debug builds.
+- Fork at `com.alforjadigital.ultimategadget`, compiles and passes CI. Golf probe and debug logs only in debug builds.
 - Bluetooth HCI capture of our own phone (Pixel 8) with Huawei Health, and static analysis of our own APK with `jadx`
   (without running it). No root on any phone.
 
