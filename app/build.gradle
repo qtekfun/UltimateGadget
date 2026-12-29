@@ -128,7 +128,7 @@ android {
     namespace = 'nodomain.freeyourgadget.gadgetbridge'
     compileSdk {
         version = release(37) {
-            it.minorApiLevel = 0
+            it.minorApiLevel = 1
         }
     }
 
