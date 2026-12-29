@@ -26,11 +26,11 @@ and contradicts the rule "modify the core as little as possible". Therefore:
   valid-until indicator") is met at the UltimateGadget **family** level (companion + app).
 
 ## Delivering the zip: bound service ("Internet Helper" model)
-Android does not let the companion write into `Android/data/com.qtekfun.ultimategadget/files/`
+Android does not let the companion write into `Android/data/com.alforjadigital.ultimategadget/files/`
 (scoped storage). Chosen: **UG binds to a companion service** and receives the bytes.
 
 - The companion exposes a `Service` (e.g. `AgnssHelperService`) with a **Messenger or AIDL** interface,
-  protected by a **custom signature permission** (`com.qtekfun.ultimategadget.permission.AGNSS`,
+  protected by a **custom signature permission** (`com.alforjadigital.ultimategadget.permission.AGNSS`,
   `protectionLevel="signature"`). Both apps sign with the same `UG_KEYSTORE` (and the same debug key),
   so the signature matches. The service also verifies the calling package.
 - Contract (async, do not block the binder — the companion may have to download):

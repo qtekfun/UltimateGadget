@@ -6,7 +6,7 @@
 
     <!-- Only apps signed with the same key (UltimateGadget) may bind the A-GNSS helper. -->
     <permission
-        android:name="com.qtekfun.ultimategadget.permission.AGNSS"
+        android:name="com.alforjadigital.ultimategadget.permission.AGNSS"
         android:protectionLevel="signature" />
 
     <application
@@ -27,9 +27,9 @@
         <service
             android:name=".agnss.AgnssHelperService"
             android:exported="true"
-            android:permission="com.qtekfun.ultimategadget.permission.AGNSS">
+            android:permission="com.alforjadigital.ultimategadget.permission.AGNSS">
             <intent-filter>
-                <action android:name="com.qtekfun.ultimategadget.agnss.HELPER" />
+                <action android:name="com.alforjadigital.ultimategadget.agnss.HELPER" />
             </intent-filter>
         </service>
     </application>

@@ -1,4 +1,4 @@
-package com.qtekfun.ultimategadget.mapsdl
+package com.alforjadigital.ultimategadget.mapsdl
 
 import android.content.Context
 import android.content.Intent
@@ -45,7 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.documentfile.provider.DocumentFile
-import com.qtekfun.ultimategadget.mapsdl.agnss.AgnssDownloader
+import com.alforjadigital.ultimategadget.mapsdl.agnss.AgnssDownloader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

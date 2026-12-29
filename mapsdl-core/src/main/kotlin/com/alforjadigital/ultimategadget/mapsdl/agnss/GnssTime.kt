@@ -14,7 +14,7 @@
 
     You should have received a copy of the GNU Affero General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
-package com.qtekfun.ultimategadget.mapsdl.agnss
+package com.alforjadigital.ultimategadget.mapsdl.agnss
 
 /** Small GNSS time helpers (no java.time, so it works on minSdk 24 without desugaring). */
 object GnssTime {

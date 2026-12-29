@@ -19,13 +19,13 @@ package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.net
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import com.qtekfun.ultimategadget.mapsdl.Downloader
-import com.qtekfun.ultimategadget.mapsdl.GolfApi
-import com.qtekfun.ultimategadget.mapsdl.HuamiRegion
-import com.qtekfun.ultimategadget.mapsdl.HuamiToken
-import com.qtekfun.ultimategadget.mapsdl.MapRegion
-import com.qtekfun.ultimategadget.mapsdl.XiaomiToken
-import com.qtekfun.ultimategadget.mapsdl.agnss.AgnssDownloader
+import com.alforjadigital.ultimategadget.mapsdl.Downloader
+import com.alforjadigital.ultimategadget.mapsdl.GolfApi
+import com.alforjadigital.ultimategadget.mapsdl.HuamiRegion
+import com.alforjadigital.ultimategadget.mapsdl.HuamiToken
+import com.alforjadigital.ultimategadget.mapsdl.MapRegion
+import com.alforjadigital.ultimategadget.mapsdl.XiaomiToken
+import com.alforjadigital.ultimategadget.mapsdl.agnss.AgnssDownloader
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.phonemaps.PhoneMapStore
 import java.io.File
 

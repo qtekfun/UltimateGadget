@@ -60,10 +60,10 @@ import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.LocalUltim
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.UltimateTheme
 import nodomain.freeyourgadget.gadgetbridge.entities.BaseActivitySummary
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
-import com.qtekfun.mapcore.LatLon
-import com.qtekfun.mapcore.MapTheme
-import com.qtekfun.mapcore.UltimateMapEngine
-import com.qtekfun.mapcore.UltimateMapView
+import com.alforjadigital.mapcore.LatLon
+import com.alforjadigital.mapcore.MapTheme
+import com.alforjadigital.mapcore.UltimateMapEngine
+import com.alforjadigital.mapcore.UltimateMapView
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityKind
 import java.io.File
 import java.text.SimpleDateFormat

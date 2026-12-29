@@ -15,8 +15,8 @@ kotlin {
 }
 
 android {
-    namespace = "com.qtekfun.ultimategadget.mapsdl.core"
-    compileSdk = 37
+    namespace = "com.alforjadigital.ultimategadget.mapsdl.core"
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         minSdk = 23

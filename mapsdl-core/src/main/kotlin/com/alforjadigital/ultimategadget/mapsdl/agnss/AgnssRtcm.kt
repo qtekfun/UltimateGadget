@@ -14,7 +14,7 @@
 
     You should have received a copy of the GNU Affero General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>. */
-package com.qtekfun.ultimategadget.mapsdl.agnss
+package com.alforjadigital.ultimategadget.mapsdl.agnss
 
 /**
  * Minimal RTCM 3.3 codec for the GNSS ephemeris messages the Huawei watch's A-GNSS wants:

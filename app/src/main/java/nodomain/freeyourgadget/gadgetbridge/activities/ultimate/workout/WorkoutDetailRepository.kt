@@ -18,7 +18,7 @@ package nodomain.freeyourgadget.gadgetbridge.activities.ultimate.workout
 
 import nodomain.freeyourgadget.gadgetbridge.R
 import android.content.Context
-import com.qtekfun.mapcore.LatLon
+import com.alforjadigital.mapcore.LatLon
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.dashboard.HealthUnits
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.golf.UltimateGolf

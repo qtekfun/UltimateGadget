@@ -5,8 +5,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class UltimateBackupPrefsNameTest {
-    private val main = "com.qtekfun.ultimategadget"
-    private val play = "com.qtekfun.ultimategadget.play"
+    private val main = "com.alforjadigital.ultimategadget"
+    private val play = "com.alforjadigital.ultimategadget.play"
 
     @Test
     fun defaultPrefsFollowTheTargetPackage() {
