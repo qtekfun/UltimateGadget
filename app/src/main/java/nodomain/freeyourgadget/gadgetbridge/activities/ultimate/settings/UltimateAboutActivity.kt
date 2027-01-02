@@ -66,7 +66,7 @@ import nodomain.freeyourgadget.gadgetbridge.activities.licenses.LicensesActivity
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.LocalUltimatePalette
 import nodomain.freeyourgadget.gadgetbridge.activities.ultimate.theme.UltimateTheme
 
-private const val REPO_URL = "https://github.com/qtekfun/UltimateGadget"
+private const val REPO_URL = "https://github.com/alforjadigital/UltimateGadget"
 private const val LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
 private const val GADGETBRIDGE_URL = "https://gadgetbridge.org"
 
