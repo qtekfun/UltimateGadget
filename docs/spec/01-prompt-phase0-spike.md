@@ -1,6 +1,6 @@
 # Phase 0 prompt — Huawei golf protocol spike (UltimateGadget)
 
-Paste this prompt into Claude Code, on your Fedora machine, with the Huawei phone connected over adb, Huawei Health installed and the Watch GT Runner 2 paired with it. Read `00-spec.md` first.
+Do this on your Fedora machine, with the Huawei phone connected over adb, Huawei Health installed and the Watch GT Runner 2 paired with it. Read `00-spec.md` first.
 
 ---
 
