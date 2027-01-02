@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   sidecar:
-    runs-on: [self-hosted, alforja]
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
       LC_ALL: en_US.UTF-8
