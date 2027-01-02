@@ -4,6 +4,14 @@ Gadgetbridge is hosted on [codeberg.org](https://codeberg.org/Freeyourgadget/Gad
 Gadgetbridge
 ============
 
+[![CI](https://github.com/alforjadigital/UltimateGadget/actions/workflows/ci.yml/badge.svg)](https://github.com/alforjadigital/UltimateGadget/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/alforjadigital/UltimateGadget?sort=semver)](https://github.com/alforjadigital/UltimateGadget/releases/latest)
+
+<p align="center">
+  <a href="https://github.com/alforjadigital/UltimateGadget/releases/latest"><img src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateGadget"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
+
 Gadgetbridge is an Android application which will allow you to use your
 Bluetooth gadgets (mostly wearables like smart watches, but many more) without the vendor's closed source application
 and without the need to create an account and transmit any of your data to the

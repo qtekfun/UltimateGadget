@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   release:
-    runs-on: [self-hosted, alforja]
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       LC_ALL: en_US.UTF-8
@@ -114,5 +114,5 @@ jobs:
           printf '\n**Variante Play (todo en uno):** `UltimateGadget-Play-*.apk` descarga mapas, campos de golf y A-GNSS dentro de la propia app y por eso lleva permiso de internet. Se instala junto a la normal. La normal sigue sin internet.\n' >> notes.md
           # The map-downloader sidecar is published as its own independent release (see
           # .github/workflows/sidecar.yml), only when it changes — not with every app version.
-          printf '\n**Descargador de mapas (sidecar):** se publica aparte en su propia release: https://github.com/qtekfun/UltimateGadget/releases/tag/maps-downloader\n' >> notes.md
+          printf '\n**Descargador de mapas (sidecar):** se publica aparte en su propia release: https://github.com/alforjadigital/UltimateGadget/releases/tag/maps-downloader\n' >> notes.md
           gh release create "$GITHUB_REF_NAME" "${assets[@]}" --title "UltimateGadget ${ver}" --notes-file notes.md --latest $prerelease
