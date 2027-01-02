@@ -5,6 +5,9 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # A version just out may be withdrawn, or be malicious.
+    cooldown:
+      default-days: 3
     groups:
       github-actions:
         patterns: ["*"]
@@ -17,6 +20,9 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # A version just out may be withdrawn, or be malicious.
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 0
     commit-message:
       prefix: build
